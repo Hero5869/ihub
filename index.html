@@ -1,877 +1,1086 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>StockSync Pro - Inventory & POS</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Store QR Inventory & POS</title>
+  <!-- QR Generator (Version 1 Micro-capable, pure canvas/SVG) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Fast Camera Barcode/QR Scanner -->
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-
   <style>
-    body { background-color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
-    .portal-card { cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; border: 2px solid transparent; }
-    .portal-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.08); border-color: #2563eb; }
-    .scanner-box { max-width: 500px; margin: auto; border-radius: 14px; overflow: hidden; display: none; }
-    .stock-badge-low { background-color: #fef3c7; color: #b45309; }
-    .stock-badge-out { background-color: #fee2e2; color: #b91c1c; }
-    .stock-badge-ok { background-color: #dcfce7; color: #15803d; }
-    
-    /* A4 Multi-Column Label Grid */
-    .barcode-sheet-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr); /* 3 columns horizontally */
-      gap: 8px;
-      width: 100%;
-      box-sizing: border-box;
-      padding: 5px;
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #059669;
+      --danger: #dc2626;
+      --radius: 10px;
     }
 
-    .sticker-label {
-      border: 1px dashed #bbb;
-      border-radius: 6px;
-      padding: 6px 4px;
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; }
+
+    /* Top Nav */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand { font-weight: 700; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; }
+    .badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 99px; background: #eff6ff; color: var(--primary); font-weight: 600; }
+
+    nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--muted);
+      transition: 0.15s;
+    }
+    .tab-btn:hover { background: #f1f5f9; color: var(--text); }
+    .tab-btn.active { background: #eff6ff; color: var(--primary); border-color: #bfdbfe; }
+
+    .container { max-width: 1200px; margin: 20px auto; padding: 0 16px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
       background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 12px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-danger { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    tr:hover td { background: #f8fafc; }
+    .sku-pill { font-family: monospace; font-weight: 700; background: #f1f5f9; padding: 3px 7px; border-radius: 5px; letter-spacing: 0.5px; }
+
+    /* Scanner Box */
+    #camera-box { width: 100%; max-width: 380px; margin: 10px auto; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+    .scan-bar { display: flex; gap: 8px; margin-bottom: 10px; }
+
+    /* Print Sheet Preview */
+    .print-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4mm;
+      background: #fff;
+      padding: 10mm;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      min-height: 200px;
+    }
+    .qr-sticker {
+      border: 1px solid #e2e8f0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      page-break-inside: avoid;
-      box-sizing: border-box;
       text-align: center;
-      height: 125px; /* Compact standard ~33-35mm sticker height */
+      padding: 2mm;
+      page-break-inside: avoid;
+      background: #fff;
     }
+    .qr-sticker .st-name { font-size: 8pt; font-weight: 700; line-height: 1.1; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin-top: 2px; }
+    .qr-sticker .st-meta { font-size: 7.5pt; font-family: monospace; font-weight: 700; color: #000; margin-top: 1px; }
 
-    .sticker-title {
-      font-size: 11px;
-      font-weight: 700;
-      line-height: 1.1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 95%;
-      margin-bottom: 2px;
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.5);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
     }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 12px; max-width: 480px; width: 100%; padding: 20px; max-height: 90vh; overflow-y: auto; }
 
-    .sticker-price {
-      font-size: 12px;
-      font-weight: 800;
-      color: #111;
-      margin-bottom: 2px;
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+      padding: 10px 16px; border-radius: 8px; font-size: 0.9rem; opacity: 0; pointer-events: none; transition: 0.25s; z-index: 200;
     }
+    #toast.show { opacity: 1; }
 
-    .sticker-svg {
-      max-width: 95%;
-      height: 48px;
-    }
-
+    /* PRINT MEDIA RULES */
     @media print {
-      @page {
-        size: A4 portrait;
-        margin: 8mm 6mm;
-      }
       body * { visibility: hidden; }
-      #printableArea, #printableArea * { visibility: visible; }
-      #printableArea {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        display: block !important;
+      body.printing-labels #print-area, body.printing-labels #print-area * { visibility: visible; }
+      body.printing-labels #print-area {
+        position: absolute; left: 0; top: 0; width: 100%; border: none; padding: 4mm; gap: 3mm;
       }
-      .sticker-label {
-        border: 1px solid #ddd !important;
+      body.printing-receipt #receipt-print-area, body.printing-receipt #receipt-print-area * { visibility: visible; }
+      body.printing-receipt #receipt-print-area {
+        position: absolute; left: 0; top: 0; width: 80mm; padding: 4mm; font-family: monospace;
       }
     }
   </style>
 </head>
-<body class="p-2 p-md-4">
-  <div class="container-fluid" style="max-width: 1240px;">
+<body>
 
-    <!-- TOP HEADER -->
-    <header class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
-      <div class="d-flex align-items-center gap-2">
-        <i class="bi bi-box-seam-fill text-primary fs-3"></i>
+  <!-- Login / Setup Screen -->
+  <div id="setup-screen" class="modal-backdrop open">
+    <div class="modal">
+      <h2 style="margin-bottom:6px;">Store QR Inventory & POS</h2>
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:16px;">Connect your Google Apps Script Web App URL and PIN.</p>
+      <div style="margin-bottom:12px;">
+        <label>Apps Script Web App URL</label>
+        <input type="url" id="cfg-url" placeholder="https://script.google.com/macros/s/AKfycbw9SHY1Dx6RT1TUMN-Wk34w56wINN71gFzZFFkEpqYMitjKbVoGashVTWGE6yagcr4/exec" />
+      </div>
+      <div style="margin-bottom:16px;">
+        <label>Admin PIN</label>
+        <input type="password" id="cfg-pin" placeholder="Enter PIN (default: 1234)" />
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="connectBackend()">Connect & Sync Inventory</button>
+    </div>
+  </div>
+
+  <!-- Main Header -->
+  <header>
+    <div class="brand">
+      <span>QR Store POS</span>
+      <span class="badge" id="sync-status">Offline</span>
+    </div>
+    <nav>
+      <button class="tab-btn active" onclick="switchTab('pos', this)">1. Scan & Bill</button>
+      <button class="tab-btn" onclick="switchTab('inventory', this)">2. Products</button>
+      <button class="tab-btn" onclick="switchTab('labels', this)">3. Print QR Labels</button>
+      <button class="tab-btn" onclick="switchTab('sales', this)">4. Sales History</button>
+      <button class="btn btn-sm" onclick="syncData()">Sync</button>
+      <button class="btn btn-sm" onclick="logout()">Lock</button>
+    </nav>
+  </header>
+
+  <div class="container">
+
+    <!-- TAB 1: SCANNER & ONE-CLICK BILLING -->
+    <div id="view-pos" class="view active">
+      <div class="grid-2">
+        <!-- Left: Scanner & Lookup -->
         <div>
-          <h5 class="m-0 fw-bold">StockSync Pro</h5>
-          <small class="text-muted">Cloud Inventory & Point of Sale</small>
-        </div>
-      </div>
-      <div class="d-flex align-items-center gap-2">
-        <span class="badge bg-secondary p-2" id="roleBadge">Role: Guest</span>
-        <button class="btn btn-sm btn-outline-primary position-relative d-none" id="cartOpenBtn" onclick="toggleCartModal()">
-          <i class="bi bi-cart3"></i> Cart
-          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="cartBadgeCount">0</span>
-        </button>
-        <button class="btn btn-sm btn-outline-danger d-none" id="logoutBtn" onclick="switchRole(null)">Exit</button>
-      </div>
-    </header>
+          <div class="card">
+            <div class="card-title">
+              <span>Instant QR / SKU Scanner</span>
+              <select id="scan-mode" style="width:auto; padding:4px 8px; font-size:0.82rem;">
+                <option value="bill">Mode: Add to Bill</option>
+                <option value="inspect">Mode: Inspect / Check Price</option>
+              </select>
+            </div>
 
-    <!-- PORTAL SELECTION -->
-    <div id="roleSelectionScreen" class="py-5 text-center">
-      <h2 class="fw-bold mb-2">Welcome to Inventory Central</h2>
-      <p class="text-muted mb-5">Select customer browsing mode or enter admin authentication.</p>
-      
-      <div class="row g-4 justify-content-center">
-        <div class="col-12 col-md-5">
-          <div class="card portal-card h-100 shadow-sm p-4 text-center" onclick="openCustomerPortal()">
-            <div class="mb-3 text-primary"><i class="bi bi-shop fs-1"></i></div>
-            <h3 class="fw-bold">Customer Portal</h3>
-            <p class="text-secondary small">Browse active catalog, scan item barcodes, check real-time stock, and generate shopping carts.</p>
-            <button class="btn btn-primary mt-auto w-100">Enter Customer Mode</button>
+            <div class="scan-bar">
+              <input type="text" id="sku-input" placeholder="Scan QR or type 8-char SKU & press Enter..." autofocus />
+              <button class="btn btn-primary" onclick="handleManualScan()">Go</button>
+              <button class="btn" id="cam-toggle-btn" onclick="toggleCamera()">Camera</button>
+            </div>
+
+            <div id="camera-box" style="display:none;"></div>
+
+            <!-- Quick Search Dropdown -->
+            <div style="margin-top:10px;">
+              <input type="text" id="pos-search" placeholder="Or search product by name / category..." oninput="renderQuickList()" />
+              <div id="pos-quick-list" style="margin-top:8px; max-height:220px; overflow-y:auto;"></div>
+            </div>
+          </div>
+
+          <!-- Inspected Product Card -->
+          <div class="card" id="inspect-card" style="display:none; border-color:#93c5fd; background:#eff6ff;">
+            <div class="card-title">
+              <span>Product Details</span>
+              <button class="btn btn-sm" onclick="document.getElementById('inspect-card').style.display='none'">Close</button>
+            </div>
+            <div id="inspect-body"></div>
           </div>
         </div>
 
-        <div class="col-12 col-md-5">
-          <div class="card portal-card h-100 shadow-sm p-4 text-center" onclick="promptAdminModal()">
-            <div class="mb-3 text-danger"><i class="bi bi-shield-lock-fill fs-1"></i></div>
-            <h3 class="fw-bold">Admin Portal</h3>
-            <p class="text-secondary small">Add products, adjust stock with 1-click controls, bulk-print A4 barcode labels, and export CSVs.</p>
-            <button class="btn btn-outline-danger mt-auto w-100">Enter Admin Mode</button>
+        <!-- Right: One-Click Bill Cart -->
+        <div class="card">
+          <div class="card-title">
+            <span>Current Bill</span>
+            <button class="btn btn-sm btn-danger" onclick="clearCart()">Clear</button>
           </div>
-        </div>
-      </div>
-    </div>
 
-    <!-- SCANNER CONTAINER -->
-    <div class="card p-3 mb-4 scanner-box shadow" id="scannerWrapper">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <h6 class="m-0 fw-bold"><i class="bi bi-camera me-1"></i> Live Barcode Reader</h6>
-        <button type="button" class="btn-close" onclick="stopScanner()"></button>
-      </div>
-      <div id="reader"></div>
-      <div class="small text-muted text-center mt-2">Position any standard 1D / 2D barcode inside the box</div>
-    </div>
-
-    <!-- CUSTOMER VIEW -->
-    <div id="customerPortalScreen" class="d-none">
-      <div class="row g-3 align-items-center mb-4">
-        <div class="col-md-7">
-          <div class="input-group">
-            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-            <input type="text" id="custSearchInput" class="form-control" placeholder="Search by item name, category, or barcode..." onkeyup="filterCustomerProducts()">
-          </div>
-        </div>
-        <div class="col-md-5 d-flex gap-2">
-          <button class="btn btn-outline-primary w-100" onclick="startScanner('customer')">
-            <i class="bi bi-upc-scan me-1"></i> Scan Barcode
-          </button>
-          <button class="btn btn-light" onclick="fetchProducts()"><i class="bi bi-arrow-clockwise"></i></button>
-        </div>
-      </div>
-      <div class="row g-3" id="customerProductGrid"></div>
-    </div>
-
-    <!-- ADMIN VIEW -->
-    <div id="adminPortalScreen" class="d-none">
-      <div class="row g-4">
-        <!-- Left: Form -->
-        <div class="col-lg-5">
-          <div class="card shadow-sm p-3 p-md-4">
-            <h5 class="fw-bold mb-3"><i class="bi bi-pencil-square me-2"></i>Product Entry & Restock</h5>
-            
-            <div class="mb-3">
-              <label class="form-label small fw-semibold">Barcode / SKU</label>
-              <div class="input-group">
-                <input type="text" id="adminBarcode" class="form-control" placeholder="Scan or type barcode" onchange="checkExistingBarcode(this.value)">
-                <button class="btn btn-outline-secondary" onclick="startScanner('admin')" title="Camera Scan"><i class="bi bi-upc-scan"></i></button>
-                <button class="btn btn-outline-primary" onclick="generateNewBarcodeCode()" title="Auto SKU"><i class="bi bi-magic"></i></button>
-              </div>
-              <div id="barcodeMatchAlert" class="form-text small"></div>
+          <div class="form-row">
+            <div>
+              <label>Customer Name (Optional)</label>
+              <input type="text" id="bill-customer" placeholder="Walk-in Customer" />
             </div>
-
-            <div class="mb-3">
-              <label class="form-label small fw-semibold">Product Title</label>
-              <input type="text" id="adminTitle" class="form-control" placeholder="Item name">
-            </div>
-
-            <div class="row g-2 mb-3">
-              <div class="col-6">
-                <label class="form-label small fw-semibold">Category</label>
-                <input type="text" id="adminCategory" class="form-control" placeholder="Category">
-              </div>
-              <div class="col-6">
-                <label class="form-label small fw-semibold">Price (₹)</label>
-                <input type="number" step="0.01" id="adminPrice" class="form-control" placeholder="0.00">
-              </div>
-            </div>
-
-            <div class="mb-3">
-              <label class="form-label small fw-semibold">Stock Quantity</label>
-              <div class="input-group">
-                <input type="number" id="adminStock" class="form-control" value="1">
-                <button class="btn btn-outline-success" type="button" onclick="quickAddStock(10)">+10</button>
-                <button class="btn btn-outline-success" type="button" onclick="quickAddStock(50)">+50</button>
-              </div>
-            </div>
-
-            <div class="mb-3">
-              <label class="form-label small fw-semibold">Description</label>
-              <textarea id="adminDesc" rows="2" class="form-control" placeholder="Notes, rack slot..."></textarea>
-            </div>
-
-            <div class="d-flex gap-2">
-              <button class="btn btn-primary flex-grow-1" id="saveProductBtn" onclick="submitProductForm()">
-                <i class="bi bi-save me-1"></i> Save Product
-              </button>
-              <button class="btn btn-outline-secondary" onclick="resetAdminForm()">Clear</button>
-            </div>
-
-            <!-- Single Preview & Bulk Trigger -->
-            <div class="mt-4 pt-3 border-top text-center" id="barcodePreviewSection" style="display:none;">
-              <h6 class="small fw-bold text-muted mb-2">Barcode Preview</h6>
-              <div class="p-2 border rounded bg-white d-inline-block">
-                <svg id="barcodeCanvas"></svg>
-              </div>
-              <div class="mt-2">
-                <button class="btn btn-sm btn-dark" onclick="openBulkPrintModalFromForm()">
-                  <i class="bi bi-printer me-1"></i> Print / Bulk Print Labels
-                </button>
-              </div>
+            <div>
+              <label>Phone (Optional)</label>
+              <input type="tel" id="bill-phone" placeholder="Mobile number" />
             </div>
           </div>
-        </div>
 
-        <!-- Right: Records Table -->
-        <div class="col-lg-7">
-          <div class="card shadow-sm p-3">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-              <h5 class="fw-bold m-0"><i class="bi bi-table me-2"></i>Live Inventory</h5>
-              <div class="d-flex gap-1">
-                <button class="btn btn-sm btn-outline-success" onclick="exportToCSV()" title="Export CSV"><i class="bi bi-file-earmark-spreadsheet"></i> CSV</button>
-                <button class="btn btn-sm btn-outline-primary" onclick="fetchProducts()"><i class="bi bi-arrow-clockwise"></i></button>
-              </div>
-            </div>
-            <div class="input-group mb-3">
-              <span class="input-group-text"><i class="bi bi-search"></i></span>
-              <input type="text" id="adminTableSearch" class="form-control" placeholder="Filter by SKU, Title, Category..." onkeyup="filterAdminTable()">
-            </div>
-            <div class="table-responsive" style="max-height: 540px;">
-              <table class="table table-hover align-middle small">
-                <thead class="table-light sticky-top">
-                  <tr>
-                    <th>SKU</th>
-                    <th>Product</th>
-                    <th>Price</th>
-                    <th>Stock</th>
-                    <th class="text-end">Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="adminTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- BULK PRINT MODAL -->
-  <div class="modal fade" id="bulkPrintModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered modal-sm">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h6 class="modal-title fw-bold"><i class="bi bi-printer me-2"></i>Print Sticker Labels</h6>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body">
-          <div class="mb-2">
-            <label class="form-label small text-muted mb-0">Item:</label>
-            <div class="fw-bold" id="bulkModalItemName">Product Name</div>
-          </div>
-          <div class="mb-3">
-            <label class="form-label small fw-semibold">Quantity to Print</label>
-            <input type="number" id="bulkPrintQty" class="form-control form-control-lg text-center" min="1" max="300" value="3">
-            <div class="form-text small">Labels auto-arrange horizontally (3 columns per row on A4).</div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-          <button type="button" class="btn btn-dark" onclick="executeBulkPrint()">Print Now</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ADMIN AUTH MODAL -->
-  <div class="modal fade" id="adminAuthModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered modal-sm">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h6 class="modal-title fw-bold"><i class="bi bi-shield-lock text-danger me-1"></i> Admin Access</h6>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body">
-          <input type="password" id="adminInputPassword" class="form-control" placeholder="Enter Master Key">
-          <div id="authErrorMsg" class="text-danger small mt-2 d-none">Invalid Password.</div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-danger w-100" id="loginSubmitBtn" onclick="verifyAndLoginAdmin()">Verify & Login</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- CUSTOMER CART MODAL -->
-  <div class="modal fade" id="cartModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title fw-bold"><i class="bi bi-cart3 me-2"></i>Shopping Cart</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body">
-          <div id="cartItemsList" class="table-responsive mb-3"></div>
-          <div class="d-flex justify-content-between align-items-center fs-5 fw-bold border-top pt-2">
-            <span>Total Payable:</span>
-            <span class="text-success" id="cartTotalSum">₹0.00</span>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-outline-secondary" onclick="clearCart()">Clear</button>
-          <button class="btn btn-primary" onclick="printReceipt()"><i class="bi bi-printer me-1"></i> Print Receipt</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- PRINT WRAPPER -->
-  <div id="printableArea" class="d-none"></div>
-
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script>
-    // -------------------------------------------------------------
-    // REPLACE THIS WITH YOUR DEPLOYED APPS SCRIPT URL:
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwU9vWep82W3U0oymeXmQlSMhYbjkoILhv7qDTf5kBXA7ep6MVj3YeZSUj55i_aXLY/exec";
-    // -------------------------------------------------------------
-
-    let cachedAdminKey = "";
-    let inventoryStore = [];
-    let cart = [];
-    let html5QrCodeScanner = null;
-    let activeScannerRole = null;
-    let authModal = null;
-    let cartModal = null;
-    let bulkPrintModal = null;
-    let targetedPrintItem = null;
-
-    window.onload = function() {
-      authModal = new bootstrap.Modal(document.getElementById('adminAuthModal'));
-      cartModal = new bootstrap.Modal(document.getElementById('cartModal'));
-      bulkPrintModal = new bootstrap.Modal(document.getElementById('bulkPrintModal'));
-    };
-
-    async function apiRequest(payload) {
-      const response = await fetch(SCRIPT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      return await response.json();
-    }
-
-    function switchRole(role) {
-      document.getElementById('roleSelectionScreen').classList.toggle('d-none', !!role);
-      document.getElementById('customerPortalScreen').classList.toggle('d-none', role !== 'customer');
-      document.getElementById('adminPortalScreen').classList.toggle('d-none', role !== 'admin');
-      document.getElementById('cartOpenBtn').classList.toggle('d-none', role !== 'customer');
-      
-      const badge = document.getElementById('roleBadge');
-      const logout = document.getElementById('logoutBtn');
-      
-      if (role === 'customer') {
-        badge.className = 'badge bg-primary p-2';
-        badge.textContent = 'Role: Customer';
-        logout.classList.remove('d-none');
-        fetchProducts();
-      } else if (role === 'admin') {
-        badge.className = 'badge bg-danger p-2';
-        badge.textContent = 'Role: Administrator';
-        logout.classList.remove('d-none');
-        fetchProducts();
-      } else {
-        badge.className = 'badge bg-secondary p-2';
-        badge.textContent = 'Role: Guest';
-        logout.classList.add('d-none');
-        cachedAdminKey = "";
-        stopScanner();
-      }
-    }
-
-    function openCustomerPortal() { switchRole('customer'); }
-    function promptAdminModal() {
-      document.getElementById('adminInputPassword').value = '';
-      document.getElementById('authErrorMsg').classList.add('d-none');
-      authModal.show();
-    }
-
-    async function verifyAndLoginAdmin() {
-      const entered = document.getElementById('adminInputPassword').value.trim();
-      const loginBtn = document.getElementById('loginSubmitBtn');
-      const errBox = document.getElementById('authErrorMsg');
-
-      loginBtn.disabled = true;
-      errBox.classList.add('d-none');
-
-      try {
-        const res = await apiRequest({ action: "verifyAdmin", password: entered });
-        if (res.status === "success" && res.valid) {
-          cachedAdminKey = entered;
-          authModal.hide();
-          switchRole('admin');
-        } else {
-          errBox.textContent = "Invalid password.";
-          errBox.classList.remove('d-none');
-        }
-      } catch (e) {
-        errBox.textContent = "Connection failed. Check Script URL.";
-        errBox.classList.remove('d-none');
-      } finally {
-        loginBtn.disabled = false;
-      }
-    }
-
-    async function fetchProducts() {
-      try {
-        const response = await fetch(SCRIPT_URL);
-        const res = await response.json();
-        if (res.status === "success") {
-          inventoryStore = res.data || [];
-          renderCustomerGrid(inventoryStore);
-          renderAdminTable(inventoryStore);
-        }
-      } catch (e) {
-        console.error("Fetch error:", e);
-      }
-    }
-
-    function renderCustomerGrid(items) {
-      const grid = document.getElementById('customerProductGrid');
-      if (!items || items.length === 0) {
-        grid.innerHTML = '<div class="col-12 text-center py-5 text-muted">No products available in stock.</div>';
-        return;
-      }
-
-      grid.innerHTML = items.map(p => {
-        const isOutOfStock = p.stock <= 0;
-        const badgeClass = isOutOfStock ? 'stock-badge-out' : (p.stock < 5 ? 'stock-badge-low' : 'stock-badge-ok');
-        const badgeText = isOutOfStock ? 'Out of Stock' : `${p.stock} available`;
-
-        return `
-          <div class="col-12 col-md-6 col-lg-4">
-            <div class="card h-100 shadow-sm border-0">
-              <div class="card-body d-flex flex-column">
-                <div class="d-flex justify-content-between align-items-start mb-2">
-                  <span class="badge bg-light text-dark border">${p.category}</span>
-                  <span class="badge ${badgeClass} px-2 py-1">${badgeText}</span>
-                </div>
-                <h5 class="card-title fw-bold text-dark">${p.title}</h5>
-                <p class="card-text text-secondary small flex-grow-1">${p.description || 'No description available.'}</p>
-                <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
-                  <span class="fs-4 fw-bold text-success">₹${p.price.toFixed(2)}</span>
-                  <button class="btn btn-sm btn-primary" onclick="addToCart('${p.barcode}')" ${isOutOfStock ? 'disabled' : ''}>
-                    <i class="bi bi-cart-plus me-1"></i> Add
-                  </button>
-                </div>
-                <div class="text-muted small mt-2 font-monospace">SKU: ${p.barcode}</div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function filterCustomerProducts() {
-      const q = document.getElementById('custSearchInput').value.toLowerCase();
-      const filtered = inventoryStore.filter(p => 
-        p.title.toLowerCase().includes(q) ||
-        p.barcode.toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q)
-      );
-      renderCustomerGrid(filtered);
-    }
-
-    function renderAdminTable(items) {
-      const tbody = document.getElementById('adminTableBody');
-      if (!items || items.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">No items stored in sheet.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = items.map(p => {
-        const badgeClass = p.stock <= 0 ? 'stock-badge-out' : (p.stock < 5 ? 'stock-badge-low' : 'stock-badge-ok');
-
-        return `
-          <tr>
-            <td><span class="badge bg-light text-dark border font-monospace">${p.barcode}</span></td>
-            <td>
-              <div class="fw-bold">${p.title}</div>
-              <div class="text-muted small">${p.category}</div>
-            </td>
-            <td>₹${p.price.toFixed(2)}</td>
-            <td>
-              <div class="d-flex align-items-center gap-1">
-                <button class="btn btn-xs btn-outline-secondary py-0 px-1" onclick="quickStockAdjust('${p.barcode}', -1)">-</button>
-                <span class="badge ${badgeClass} px-2">${p.stock}</span>
-                <button class="btn btn-xs btn-outline-secondary py-0 px-1" onclick="quickStockAdjust('${p.barcode}', 1)">+</button>
-              </div>
-            </td>
-            <td class="text-end">
-              <button class="btn btn-sm btn-outline-primary me-1" onclick="loadProductIntoForm('${p.barcode}')" title="Edit"><i class="bi bi-pencil"></i></button>
-              <button class="btn btn-sm btn-outline-dark" onclick="openBulkPrintModal('${p.barcode}')" title="Bulk Print Labels"><i class="bi bi-printer"></i></button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function filterAdminTable() {
-      const q = document.getElementById('adminTableSearch').value.toLowerCase();
-      const filtered = inventoryStore.filter(p => 
-        p.title.toLowerCase().includes(q) ||
-        p.barcode.toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q)
-      );
-      renderAdminTable(filtered);
-    }
-
-    async function quickStockAdjust(barcode, delta) {
-      try {
-        const res = await apiRequest({
-          action: "quickStockAdjust",
-          authPassword: cachedAdminKey,
-          barcode: barcode,
-          delta: delta
-        });
-        if (res.status === "success") {
-          const item = inventoryStore.find(i => i.barcode === barcode);
-          if (item) item.stock = res.result.newStock;
-          renderAdminTable(inventoryStore);
-        }
-      } catch (e) {
-        alert("Stock adjustment failed: " + e.message);
-      }
-    }
-
-    function checkExistingBarcode(code) {
-      const match = inventoryStore.find(p => p.barcode.toLowerCase() === code.trim().toLowerCase());
-      const alertBox = document.getElementById('barcodeMatchAlert');
-      if (match) {
-        alertBox.innerHTML = `<span class="text-success"><i class="bi bi-check-circle"></i> Existing Product: <b>${match.title}</b>. Loaded.</span>`;
-        loadProductIntoForm(match.barcode);
-      } else {
-        alertBox.innerHTML = code.trim() ? `<span class="text-primary"><i class="bi bi-plus-circle"></i> New Barcode. Ready to save.</span>` : "";
-        updateBarcodePreview(code);
-      }
-    }
-
-    function loadProductIntoForm(barcode) {
-      const p = inventoryStore.find(item => item.barcode === barcode);
-      if (!p) return;
-      document.getElementById('adminBarcode').value = p.barcode;
-      document.getElementById('adminTitle').value = p.title;
-      document.getElementById('adminCategory').value = p.category;
-      document.getElementById('adminPrice').value = p.price;
-      document.getElementById('adminStock').value = p.stock;
-      document.getElementById('adminDesc').value = p.description || '';
-      updateBarcodePreview(p.barcode);
-    }
-
-    function generateNewBarcodeCode() {
-      const code = "PRD-" + Date.now().toString(36).toUpperCase();
-      document.getElementById('adminBarcode').value = code;
-      checkExistingBarcode(code);
-    }
-
-    function quickAddStock(qty) {
-      const stockInput = document.getElementById('adminStock');
-      stockInput.value = (parseInt(stockInput.value) || 0) + qty;
-    }
-
-    function resetAdminForm() {
-      document.getElementById('adminBarcode').value = '';
-      document.getElementById('adminTitle').value = '';
-      document.getElementById('adminCategory').value = '';
-      document.getElementById('adminPrice').value = '';
-      document.getElementById('adminStock').value = '1';
-      document.getElementById('adminDesc').value = '';
-      document.getElementById('barcodeMatchAlert').innerHTML = '';
-      document.getElementById('barcodePreviewSection').style.display = 'none';
-    }
-
-    async function submitProductForm() {
-      const btn = document.getElementById('saveProductBtn');
-      const payload = {
-        barcode: document.getElementById('adminBarcode').value.trim(),
-        title: document.getElementById('adminTitle').value.trim(),
-        category: document.getElementById('adminCategory').value.trim(),
-        price: parseFloat(document.getElementById('adminPrice').value) || 0,
-        stock: parseInt(document.getElementById('adminStock').value) || 0,
-        description: document.getElementById('adminDesc').value.trim()
-      };
-
-      if (!payload.title) {
-        alert('Product title is required.');
-        return;
-      }
-
-      btn.disabled = true;
-      btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Saving...`;
-
-      try {
-        const res = await apiRequest({
-          action: "saveProduct",
-          authPassword: cachedAdminKey,
-          product: payload
-        });
-
-        if (res.status === "success") {
-          alert(`Product ${res.result.mode} successfully!`);
-          updateBarcodePreview(res.result.barcode);
-          fetchProducts();
-        } else {
-          alert("Error: " + res.message);
-        }
-      } catch (e) {
-        alert("Failed to submit: " + e.message);
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = `<i class="bi bi-save me-1"></i> Save Product`;
-      }
-    }
-
-    function updateBarcodePreview(code) {
-      if (!code) {
-        document.getElementById('barcodePreviewSection').style.display = 'none';
-        return;
-      }
-      document.getElementById('barcodePreviewSection').style.display = 'block';
-      JsBarcode("#barcodeCanvas", code, { format: "CODE128", width: 2, height: 50, displayValue: true, fontSize: 13 });
-    }
-
-    // -----------------------------------------------------------------
-    // BULK PRINT SYSTEM (A4 Sheet Horizontal 3-Column Grid)
-    // -----------------------------------------------------------------
-    function openBulkPrintModal(barcode) {
-      const item = inventoryStore.find(i => i.barcode === barcode);
-      if (!item) return;
-      targetedPrintItem = item;
-      document.getElementById('bulkModalItemName').innerText = `${item.title} (₹${item.price.toFixed(2)})`;
-      document.getElementById('bulkPrintQty').value = item.stock > 0 ? item.stock : 3;
-      bulkPrintModal.show();
-    }
-
-    function openBulkPrintModalFromForm() {
-      const barcode = document.getElementById('adminBarcode').value.trim();
-      const title = document.getElementById('adminTitle').value.trim() || "Item";
-      const price = parseFloat(document.getElementById('adminPrice').value) || 0;
-      targetedPrintItem = { barcode, title, price };
-      document.getElementById('bulkModalItemName').innerText = `${title} (₹${price.toFixed(2)})`;
-      document.getElementById('bulkPrintQty').value = 3;
-      bulkPrintModal.show();
-    }
-
-    function executeBulkPrint() {
-      if (!targetedPrintItem || !targetedPrintItem.barcode) return;
-      const count = parseInt(document.getElementById('bulkPrintQty').value) || 1;
-      bulkPrintModal.hide();
-
-      const printArea = document.getElementById('printableArea');
-      printArea.innerHTML = '';
-
-      const grid = document.createElement('div');
-      grid.className = 'barcode-sheet-grid';
-
-      for (let i = 0; i < count; i++) {
-        const sticker = document.createElement('div');
-        sticker.className = 'sticker-label';
-        
-        const titleEl = document.createElement('div');
-        titleEl.className = 'sticker-title';
-        titleEl.innerText = targetedPrintItem.title;
-
-        const priceEl = document.createElement('div');
-        priceEl.className = 'sticker-price';
-        priceEl.innerText = '₹' + targetedPrintItem.price.toFixed(2);
-
-        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        svg.className = 'sticker-svg';
-        svg.id = `bulk-svg-${i}`;
-
-        sticker.appendChild(titleEl);
-        sticker.appendChild(priceEl);
-        sticker.appendChild(svg);
-        grid.appendChild(sticker);
-      }
-
-      printArea.appendChild(grid);
-
-      // Render barcode onto each SVG
-      for (let i = 0; i < count; i++) {
-        JsBarcode(`#bulk-svg-${i}`, targetedPrintItem.barcode, {
-          format: "CODE128",
-          width: 1.5,
-          height: 38,
-          fontSize: 11,
-          margin: 0,
-          displayValue: true
-        });
-      }
-
-      // Small delay to ensure SVGs finish rendering before the print dialog opens
-      setTimeout(() => {
-        window.print();
-      }, 250);
-    }
-
-    // Cart Management
-    function addToCart(barcode) {
-      const item = inventoryStore.find(p => p.barcode === barcode);
-      if (!item || item.stock <= 0) return;
-
-      const existing = cart.find(c => c.barcode === barcode);
-      if (existing) {
-        if (existing.qty < item.stock) existing.qty++;
-      } else {
-        cart.push({ barcode: item.barcode, title: item.title, price: item.price, qty: 1 });
-      }
-      updateCartBadge();
-    }
-
-    function updateCartBadge() {
-      const count = cart.reduce((acc, i) => acc + i.qty, 0);
-      document.getElementById('cartBadgeCount').innerText = count;
-    }
-
-    function toggleCartModal() {
-      renderCartTable();
-      cartModal.show();
-    }
-
-    function renderCartTable() {
-      const box = document.getElementById('cartItemsList');
-      if (cart.length === 0) {
-        box.innerHTML = '<div class="text-center py-4 text-muted">Your cart is empty.</div>';
-        document.getElementById('cartTotalSum').innerText = '₹0.00';
-        return;
-      }
-
-      let total = 0;
-      box.innerHTML = `
-        <table class="table table-sm align-middle">
-          <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
-          <tbody>
-            ${cart.map((c, idx) => {
-              const sub = c.price * c.qty;
-              total += sub;
-              return `
+          <div class="table-wrap" style="max-height:290px; overflow-y:auto; margin-bottom:12px;">
+            <table>
+              <thead>
                 <tr>
-                  <td>${c.title}</td>
-                  <td>
-                    <button class="btn btn-xs btn-outline-secondary py-0 px-1" onclick="modifyCartQty(${idx}, -1)">-</button>
-                    <span class="mx-1">${c.qty}</span>
-                    <button class="btn btn-xs btn-outline-secondary py-0 px-1" onclick="modifyCartQty(${idx}, 1)">+</button>
-                  </td>
-                  <td>₹${c.price.toFixed(2)}</td>
-                  <td>₹${sub.toFixed(2)}</td>
+                  <th>Item</th>
+                  <th style="width:85px;">Qty</th>
+                  <th>Price</th>
+                  <th>Total</th>
+                  <th></th>
                 </tr>
-              `;
-            }).join('')}
-          </tbody>
-        </table>
-      `;
-      document.getElementById('cartTotalSum').innerText = `₹${total.toFixed(2)}`;
+              </thead>
+              <tbody id="cart-tbody">
+                <tr><td colspan="5" style="text-align:center; color:var(--muted);">Scan a QR code to start billing</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label>Discount (₹)</label>
+              <input type="number" id="bill-discount" value="0" min="0" oninput="renderCart()" />
+            </div>
+            <div>
+              <label>Payment Mode</label>
+              <select id="bill-payment">
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Card">Card</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border); padding-top:12px; display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <span style="font-size:0.95rem; color:var(--muted);">Grand Total</span>
+            <span style="font-size:1.5rem; font-weight:800;" id="bill-total">₹0.00</span>
+          </div>
+
+          <button class="btn btn-success" style="width:100%; padding:12px; font-size:1rem;" onclick="checkoutBill()">
+            One-Click Generate Bill & Deduct Stock
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: INVENTORY MANAGEMENT -->
+    <div id="view-inventory" class="view">
+      <div class="card">
+        <div class="card-title">
+          <span id="form-heading">Add New Product</span>
+          <button class="btn btn-sm" onclick="resetProductForm()">+ New SKU</button>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label>8-Char SKU (Alphanumeric)</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="prod-sku" maxlength="8" style="font-family:monospace; font-weight:700; text-transform:uppercase;" />
+              <button class="btn btn-sm" type="button" onclick="document.getElementById('prod-sku').value = generateSKU()">Gen</button>
+            </div>
+          </div>
+          <div>
+            <label>Product Name *</label>
+            <input type="text" id="prod-name" placeholder="e.g., Wireless Mouse" />
+          </div>
+          <div>
+            <label>Category</label>
+            <input type="text" id="prod-category" list="cat-list" placeholder="e.g., Electronics" />
+            <datalist id="cat-list"></datalist>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label>Selling Price (₹) *</label>
+            <input type="number" id="prod-price" step="0.01" min="0" placeholder="0.00" />
+          </div>
+          <div>
+            <label>Current Stock Qty</label>
+            <input type="number" id="prod-stock" min="0" value="10" />
+          </div>
+          <div>
+            <label>Description / Notes</label>
+            <input type="text" id="prod-desc" placeholder="Brand, size, warranty, rack location..." />
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="saveProductForm()">Save Product to Sheet</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>All Store Products (<span id="prod-count">0</span>)</span>
+          <input type="text" id="inv-filter" placeholder="Filter by SKU, name, category..." style="max-width:260px;" oninput="renderInventoryTable()" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Description</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="inv-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: MICRO-QR STICKER GENERATOR -->
+    <div id="view-labels" class="view">
+      <div class="card">
+        <div class="card-title">
+          <span>Custom QR Sticker Print Queue</span>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-sm btn-danger" onclick="clearPrintQueue()">Clear Sheet</button>
+            <button class="btn btn-sm btn-primary" onclick="printLabelsNow()">Print QR Sheet</button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label>Select Product</label>
+            <select id="label-product-select"></select>
+          </div>
+          <div>
+            <label>Quantity of QR Stickers</label>
+            <input type="number" id="label-qty" value="12" min="1" max="500" />
+          </div>
+          <div>
+            <label>QR Code Size (mm) — Tiny to Large</label>
+            <select id="label-qr-size">
+              <option value="10">10mm × 10mm (Ultra-Tiny)</option>
+              <option value="14" selected>14mm × 14mm (Compact)</option>
+              <option value="20">20mm × 20mm (Standard)</option>
+              <option value="28">28mm × 28mm (Large)</option>
+            </select>
+          </div>
+          <div>
+            <label>Sticker Text Layout</label>
+            <select id="label-text-mode">
+              <option value="sku-price">SKU + Price</option>
+              <option value="full">Name + SKU + Price</option>
+              <option value="sku-only">SKU Only (Smallest)</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="addToPrintQueue()">+ Add Stickers to Print Sheet</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Print Preview (<span id="total-stickers-count">0</span> stickers)</span>
+          <span style="font-size:0.8rem; color:var(--muted);">Tip: Set printer margins to "Minimum" or "None" for max density</span>
+        </div>
+        <div id="print-area" class="print-grid"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: SALES HISTORY -->
+    <div id="view-sales" class="view">
+      <div class="card">
+        <div class="card-title"><span>Recent Bills</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Bill ID</th>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th>Mode</th>
+                <th>Total</th>
+                <th>Receipt</th>
+              </tr>
+            </thead>
+            <tbody id="sales-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Receipt Modal -->
+  <div id="receipt-modal" class="modal-backdrop">
+    <div class="modal" style="max-width:360px;">
+      <div id="receipt-print-area"></div>
+      <div style="display:flex; gap:8px; margin-top:16px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="printReceiptNow()">Print Receipt</button>
+        <button class="btn" style="flex:1;" onclick="document.getElementById('receipt-modal').classList.remove('open')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    // ================= STATE =================
+    let API_URL = localStorage.getItem("pos_api_url") || "";
+    let API_PIN = localStorage.getItem("pos_api_pin") || "";
+    let products = [];
+    let sales = [];
+    let cart = [];
+    let printQueue = [];
+    let html5QrScanner = null;
+    let cameraRunning = false;
+
+    // Audio beep feedback for instant scan confirmation
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function beep(freq = 880, duration = 90) {
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        setTimeout(() => osc.stop(), duration);
+      } catch (e) {}
     }
 
-    function modifyCartQty(idx, delta) {
-      cart[idx].qty += delta;
-      if (cart[idx].qty <= 0) cart.splice(idx, 1);
-      updateCartBadge();
-      renderCartTable();
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    // ================= SKU GENERATOR (8-CHAR ALPHANUMERIC, NO SPECIAL CHARS) =================
+    function generateSKU() {
+      // Excludes O, 0, I, 1 to avoid visual confusion while keeping 32^8 = 1.09 trillion combinations
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let sku = "";
+      do {
+        sku = "";
+        for (let i = 0; i < 8; i++) {
+          sku += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+      } while (products.some(p => p.sku === sku));
+      return sku;
+    }
+
+    // ================= INIT & BACKEND SYNC =================
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("prod-sku").value = generateSKU();
+      if (API_URL && API_PIN) {
+        document.getElementById("cfg-url").value = API_URL;
+        document.getElementById("cfg-pin").value = API_PIN;
+        document.getElementById("setup-screen").classList.remove("open");
+        syncData();
+      }
+    });
+
+    async function connectBackend() {
+      const url = document.getElementById("cfg-url").value.trim();
+      const pin = document.getElementById("cfg-pin").value.trim();
+      if (!url || !pin) return toast("Enter both Web App URL and PIN");
+      API_URL = url;
+      API_PIN = pin;
+      const ok = await syncData();
+      if (ok) {
+        localStorage.setItem("pos_api_url", API_URL);
+        localStorage.setItem("pos_api_pin", API_PIN);
+        document.getElementById("setup-screen").classList.remove("open");
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem("pos_api_pin");
+      document.getElementById("cfg-pin").value = "";
+      document.getElementById("setup-screen").classList.add("open");
+    }
+
+    async function apiCall(payload) {
+      const statusBadge = document.getElementById("sync-status");
+      statusBadge.textContent = "Syncing...";
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ ...payload, pin: API_PIN })
+        });
+        const data = await res.json();
+        if (data.status === "unauthorized") {
+          statusBadge.textContent = "Auth Error";
+          toast("Invalid PIN");
+          return null;
+        }
+        if (data.status !== "ok") {
+          statusBadge.textContent = "Error";
+          toast(data.message || "Server error");
+          return null;
+        }
+        statusBadge.textContent = "Synced (" + (data.products ? data.products.length : products.length) + " items)";
+        return data;
+      } catch (err) {
+        statusBadge.textContent = "Offline";
+        toast("Network error reaching Apps Script");
+        return null;
+      }
+    }
+
+    async function syncData() {
+      const data = await apiCall({ action: "sync" });
+      if (!data) return false;
+      products = data.products || [];
+      sales = data.sales || [];
+      refreshAllUI();
+      toast("Inventory synced");
+      return true;
+    }
+
+    function refreshAllUI() {
+      renderInventoryTable();
+      renderQuickList();
+      populateLabelSelect();
+      populateCategories();
+      renderSalesTable();
+      document.getElementById("prod-count").textContent = products.length;
+    }
+
+    // ================= NAVIGATION =================
+    function switchTab(tabName, btn) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("view-" + tabName).classList.add("active");
+      btn.classList.add("active");
+      if (tabName === "pos") document.getElementById("sku-input").focus();
+    }
+
+    // ================= SCANNER LOGIC (USB WEDGE + CAMERA) =================
+    document.getElementById("sku-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleManualScan();
+      }
+    });
+
+    function handleManualScan() {
+      const input = document.getElementById("sku-input");
+      const code = input.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      input.value = "";
+      if (!code) return;
+      processScannedCode(code);
+    }
+
+    function processScannedCode(code) {
+      const mode = document.getElementById("scan-mode").value;
+      const product = products.find(p => p.sku === code);
+
+      if (!product) {
+        beep(300, 200);
+        toast("SKU not found: " + code);
+        return;
+      }
+
+      beep(920, 80);
+
+      if (mode === "inspect") {
+        showInspectCard(product);
+      } else {
+        addToCart(product.sku);
+        showInspectCard(product);
+      }
+    }
+
+    function showInspectCard(p) {
+      const card = document.getElementById("inspect-card");
+      card.style.display = "block";
+      document.getElementById("inspect-body").innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:start; gap:10px;">
+          <div>
+            <div style="font-size:1.1rem; font-weight:700;">${escapeHtml(p.name)}</div>
+            <div style="font-size:0.82rem; color:var(--muted); margin:2px 0;">
+              SKU: <span class="sku-pill">${p.sku}</span> &bull; Category: <b>${escapeHtml(p.category)}</b>
+            </div>
+            <div style="font-size:0.88rem; margin-top:6px;">${escapeHtml(p.description || "No description")}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:1.25rem; font-weight:800; color:var(--primary);">₹${p.price.toFixed(2)}</div>
+            <div style="font-size:0.82rem; color:${p.stock > 0 ? 'var(--success)' : 'var(--danger)'}; font-weight:600;">
+              Stock: ${p.stock}
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:10px; display:flex; gap:8px;">
+          <button class="btn btn-sm btn-primary" onclick="addToCart('${p.sku}')">+ Add to Bill</button>
+          <button class="btn btn-sm" onclick="editProduct('${p.sku}')">Edit Product</button>
+        </div>
+      `;
+    }
+
+    let lastScanTime = 0;
+    let lastScanCode = "";
+    function toggleCamera() {
+      const box = document.getElementById("camera-box");
+      const btn = document.getElementById("cam-toggle-btn");
+
+      if (cameraRunning && html5QrScanner) {
+        html5QrScanner.stop().then(() => {
+          box.style.display = "none";
+          btn.textContent = "Camera";
+          cameraRunning = false;
+        });
+        return;
+      }
+
+      box.style.display = "block";
+      btn.textContent = "Stop Cam";
+      html5QrScanner = new Html5Qrcode("camera-box");
+      html5QrScanner.start(
+        { facingMode: "environment" },
+        { fps: 12, qrbox: { width: 200, height: 200 } },
+        (decodedText) => {
+          const clean = decodedText.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+          const now = Date.now();
+          // 1.4s cooldown for identical consecutive scan so it doesn't double-add accidentally
+          if (clean === lastScanCode && now - lastScanTime < 1400) return;
+          lastScanCode = clean;
+          lastScanTime = now;
+          processScannedCode(clean);
+        },
+        () => {}
+      ).then(() => {
+        cameraRunning = true;
+      }).catch(err => {
+        toast("Camera access denied or unavailable");
+        box.style.display = "none";
+        btn.textContent = "Camera";
+      });
+    }
+
+    function renderQuickList() {
+      const q = document.getElementById("pos-search").value.trim().toLowerCase();
+      const list = document.getElementById("pos-quick-list");
+      const matches = products.filter(p =>
+        !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)
+      ).slice(0, 15);
+
+      list.innerHTML = matches.map(p => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 8px; border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-weight:600; font-size:0.9rem;">${escapeHtml(p.name)}</div>
+            <div style="font-size:0.78rem; color:var(--muted);">${p.sku} &bull; Stock: ${p.stock}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-weight:700;">₹${p.price}</span>
+            <button class="btn btn-sm btn-primary" onclick="addToCart('${p.sku}')">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // ================= BILLING & CART =================
+    function addToCart(sku) {
+      const product = products.find(p => p.sku === sku);
+      if (!product) return;
+      const existing = cart.find(c => c.sku === sku);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ sku: product.sku, name: product.name, price: product.price, qty: 1 });
+      }
+      renderCart();
+      toast("Added: " + product.name);
+    }
+
+    function updateCartQty(sku, qty) {
+      const item = cart.find(c => c.sku === sku);
+      if (!item) return;
+      const n = parseInt(qty, 10);
+      if (isNaN(n) || n <= 0) {
+        cart = cart.filter(c => c.sku !== sku);
+      } else {
+        item.qty = n;
+      }
+      renderCart();
     }
 
     function clearCart() {
       cart = [];
-      updateCartBadge();
-      renderCartTable();
+      document.getElementById("bill-discount").value = 0;
+      renderCart();
     }
 
-    function printReceipt() {
-      if (cart.length === 0) return;
-      const total = cart.reduce((acc, i) => acc + (i.price * i.qty), 0);
-      const printBox = document.getElementById('printableArea');
-      printBox.innerHTML = `
-        <div style="max-width: 380px; margin: auto; text-align: left; font-family: monospace;">
-          <h4 style="text-align: center; margin-bottom: 2px;">RETAIL RECEIPT</h4>
-          <p style="text-align: center; margin-bottom: 12px; font-size: 12px;">Date: ${new Date().toLocaleString()}</p>
-          <hr/>
-          <table style="width: 100%; font-size: 13px;">
-            <thead><tr><th>Item</th><th>Qty</th><th style="text-align: right;">Total</th></tr></thead>
-            <tbody>
-              ${cart.map(i => `<tr><td>${i.title}</td><td>${i.qty}</td><td style="text-align: right;">₹${(i.price * i.qty).toFixed(2)}</td></tr>`).join('')}
-            </tbody>
-          </table>
-          <hr/>
-          <h4 style="text-align: right;">Total: ₹${total.toFixed(2)}</h4>
-          <p style="text-align: center; margin-top: 15px; font-size: 11px;">Thank you for shopping with us!</p>
+    function renderCart() {
+      const tbody = document.getElementById("cart-tbody");
+      if (cart.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Scan a QR code to start billing</td></tr>`;
+        document.getElementById("bill-total").textContent = "₹0.00";
+        return;
+      }
+
+      let subtotal = 0;
+      tbody.innerHTML = cart.map(item => {
+        const lineTotal = item.price * item.qty;
+        subtotal += lineTotal;
+        return `
+          <tr>
+            <td>
+              <div style="font-weight:600;">${escapeHtml(item.name)}</div>
+              <div style="font-size:0.75rem; color:var(--muted);">${item.sku}</div>
+            </td>
+            <td>
+              <input type="number" min="1" value="${item.qty}" style="padding:4px 6px; width:65px;"
+                onchange="updateCartQty('${item.sku}', this.value)" />
+            </td>
+            <td>₹${item.price.toFixed(2)}</td>
+            <td style="font-weight:700;">₹${lineTotal.toFixed(2)}</td>
+            <td><button class="btn btn-sm btn-danger" onclick="updateCartQty('${item.sku}', 0)">×</button></td>
+          </tr>
+        `;
+      }).join("");
+
+      const discount = Math.max(0, Number(document.getElementById("bill-discount").value) || 0);
+      const total = Math.max(0, subtotal - discount);
+      document.getElementById("bill-total").textContent = "₹" + total.toFixed(2);
+    }
+
+    async function checkoutBill() {
+      if (cart.length === 0) return toast("Cart is empty");
+      const subtotal = cart.reduce((sum, it) => sum + it.price * it.qty, 0);
+      const discount = Math.max(0, Number(document.getElementById("bill-discount").value) || 0);
+      const total = Math.max(0, subtotal - discount);
+
+      const billPayload = {
+        customer: document.getElementById("bill-customer").value.trim() || "Walk-in Customer",
+        phone: document.getElementById("bill-phone").value.trim(),
+        items: cart,
+        subtotal,
+        discount,
+        total,
+        paymentMode: document.getElementById("bill-payment").value
+      };
+
+      const res = await apiCall({ action: "createBill", bill: billPayload });
+      if (!res) return;
+
+      products = res.products || products;
+      sales = res.sales || sales;
+      refreshAllUI();
+      clearCart();
+      document.getElementById("bill-customer").value = "";
+      document.getElementById("bill-phone").value = "";
+      showReceiptModal(res.bill);
+      toast("Bill generated & stock updated!");
+    }
+
+    function showReceiptModal(bill) {
+      const area = document.getElementById("receipt-print-area");
+      area.innerHTML = `
+        <div style="text-align:center; border-bottom:1px dashed #000; padding-bottom:8px; margin-bottom:8px;">
+          <div style="font-weight:800; font-size:1.1rem;">TAX INVOICE / RECEIPT</div>
+          <div style="font-size:0.8rem;">${bill.billId} &bull; ${bill.date}</div>
+          <div style="font-size:0.8rem;">Customer: ${escapeHtml(bill.customer)} ${bill.phone ? '(' + escapeHtml(bill.phone) + ')' : ''}</div>
         </div>
+        <table style="width:100%; font-size:0.82rem; border-collapse:collapse;">
+          <thead>
+            <tr style="border-bottom:1px solid #000;">
+              <th style="text-align:left; padding:4px 0;">Item</th>
+              <th style="text-align:center;">Qty</th>
+              <th style="text-align:right;">Amt</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${(bill.items || []).map(it => `
+              <tr>
+                <td style="padding:4px 0;">${escapeHtml(it.name)}</td>
+                <td style="text-align:center;">${it.qty}</td>
+                <td style="text-align:right;">₹${(it.price * it.qty).toFixed(2)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+        <div style="border-top:1px dashed #000; margin-top:8px; padding-top:8px; font-size:0.88rem;">
+          <div style="display:flex; justify-content:space-between;"><span>Subtotal:</span><span>₹${bill.subtotal.toFixed(2)}</span></div>
+          ${bill.discount > 0 ? `<div style="display:flex; justify-content:space-between;"><span>Discount:</span><span>-₹${bill.discount.toFixed(2)}</span></div>` : ""}
+          <div style="display:flex; justify-content:space-between; font-weight:800; font-size:1rem; margin-top:4px;">
+            <span>TOTAL (${bill.paymentMode}):</span><span>₹${bill.total.toFixed(2)}</span>
+          </div>
+        </div>
+        <div style="text-align:center; font-size:0.75rem; margin-top:12px;">Thank you for shopping with us!</div>
       `;
-      cartModal.hide();
+      document.getElementById("receipt-modal").classList.add("open");
+    }
+
+    function printReceiptNow() {
+      document.body.classList.remove("printing-labels");
+      document.body.classList.add("printing-receipt");
       window.print();
+      document.body.classList.remove("printing-receipt");
     }
 
-    function exportToCSV() {
-      if (!inventoryStore.length) return;
-      let csv = "Barcode,Title,Category,Price,Stock,Description\n";
-      inventoryStore.forEach(p => {
-        csv += `"${p.barcode}","${p.title}","${p.category}",${p.price},${p.stock},"${p.description}"\n`;
+    // ================= PRODUCT CRUD =================
+    function resetProductForm() {
+      document.getElementById("form-heading").textContent = "Add New Product";
+      document.getElementById("prod-sku").value = generateSKU();
+      document.getElementById("prod-sku").readOnly = false;
+      document.getElementById("prod-name").value = "";
+      document.getElementById("prod-category").value = "";
+      document.getElementById("prod-price").value = "";
+      document.getElementById("prod-stock").value = "10";
+      document.getElementById("prod-desc").value = "";
+    }
+
+    function editProduct(sku) {
+      const p = products.find(item => item.sku === sku);
+      if (!p) return;
+      switchTab("inventory", document.querySelectorAll(".tab-btn")[1]);
+      document.getElementById("form-heading").textContent = "Edit Product (" + p.sku + ")";
+      document.getElementById("prod-sku").value = p.sku;
+      document.getElementById("prod-sku").readOnly = true;
+      document.getElementById("prod-name").value = p.name;
+      document.getElementById("prod-category").value = p.category;
+      document.getElementById("prod-price").value = p.price;
+      document.getElementById("prod-stock").value = p.stock;
+      document.getElementById("prod-desc").value = p.description;
+    }
+
+    async function saveProductForm() {
+      const sku = document.getElementById("prod-sku").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      const name = document.getElementById("prod-name").value.trim();
+      const category = document.getElementById("prod-category").value.trim() || "General";
+      const price = parseFloat(document.getElementById("prod-price").value);
+      const stock = parseInt(document.getElementById("prod-stock").value, 10) || 0;
+      const description = document.getElementById("prod-desc").value.trim();
+
+      if (sku.length !== 8) return toast("SKU must be exactly 8 alphanumeric characters");
+      if (!name) return toast("Product name is required");
+      if (isNaN(price) || price < 0) return toast("Enter a valid price");
+
+      const res = await apiCall({
+        action: "saveProduct",
+        product: { sku, name, category, price, stock, description }
       });
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = `Inventory_Backup_${new Date().toISOString().slice(0,10)}.csv`;
-      link.click();
+
+      if (res) {
+        products = res.products || products;
+        refreshAllUI();
+        resetProductForm();
+        toast("Product saved!");
+      }
     }
 
-    // Camera Barcode Scanning
-    function startScanner(role) {
-      activeScannerRole = role;
-      document.getElementById('scannerWrapper').style.display = 'block';
-      if (!html5QrCodeScanner) {
-        html5QrCodeScanner = new Html5Qrcode("reader");
+    async function deleteProduct(sku) {
+      if (!confirm("Delete product " + sku + "?")) return;
+      const res = await apiCall({ action: "deleteProduct", sku });
+      if (res) {
+        products = res.products || products;
+        refreshAllUI();
+        toast("Product deleted");
       }
-      html5QrCodeScanner.start(
-        { facingMode: "environment" },
-        { fps: 10, qrbox: { width: 250, height: 150 } },
-        (decodedText) => {
-          if (activeScannerRole === 'customer') {
-            document.getElementById('custSearchInput').value = decodedText;
-            filterCustomerProducts();
-          } else if (activeScannerRole === 'admin') {
-            document.getElementById('adminBarcode').value = decodedText;
-            checkExistingBarcode(decodedText);
+    }
+
+    function renderInventoryTable() {
+      const q = document.getElementById("inv-filter").value.trim().toLowerCase();
+      const tbody = document.getElementById("inv-tbody");
+      const filtered = products.filter(p =>
+        !q || p.sku.toLowerCase().includes(q) || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)
+      );
+
+      tbody.innerHTML = filtered.map(p => `
+        <tr>
+          <td><span class="sku-pill">${p.sku}</span></td>
+          <td style="font-weight:600;">${escapeHtml(p.name)}</td>
+          <td>${escapeHtml(p.category)}</td>
+          <td style="font-weight:700;">₹${p.price.toFixed(2)}</td>
+          <td style="color:${p.stock > 0 ? 'var(--success)' : 'var(--danger)'}; font-weight:600;">${p.stock}</td>
+          <td style="color:var(--muted); font-size:0.84rem;">${escapeHtml(p.description)}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm" onclick="editProduct('${p.sku}')">Edit</button>
+            <button class="btn btn-sm" onclick="quickQueueLabel('${p.sku}')">Print QR</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteProduct('${p.sku}')">Del</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function populateCategories() {
+      const cats = [...new Set(products.map(p => p.category).filter(Boolean))];
+      document.getElementById("cat-list").innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">`).join("");
+    }
+
+    // ================= TINY QR LABEL GENERATOR =================
+    function populateLabelSelect() {
+      const sel = document.getElementById("label-product-select");
+      sel.innerHTML = products.map(p =>
+        `<option value="${p.sku}">${p.sku} — ${escapeHtml(p.name)} (₹${p.price})</option>`
+      ).join("");
+    }
+
+    function quickQueueLabel(sku) {
+      switchTab("labels", document.querySelectorAll(".tab-btn")[2]);
+      document.getElementById("label-product-select").value = sku;
+      document.getElementById("label-qty").focus();
+    }
+
+    function addToPrintQueue() {
+      const sku = document.getElementById("label-product-select").value;
+      const qty = Math.min(500, Math.max(1, parseInt(document.getElementById("label-qty").value, 10) || 1));
+      const sizeMm = parseInt(document.getElementById("label-qr-size").value, 10) || 14;
+      const textMode = document.getElementById("label-text-mode").value;
+      const product = products.find(p => p.sku === sku);
+      if (!product) return toast("Select a product first");
+
+      printQueue.push({ product, qty, sizeMm, textMode });
+      renderPrintSheet();
+    }
+
+    function clearPrintQueue() {
+      printQueue = [];
+      renderPrintSheet();
+    }
+
+    function renderPrintSheet() {
+      const area = document.getElementById("print-area");
+      area.innerHTML = "";
+      let totalCount = 0;
+
+      printQueue.forEach((batch) => {
+        const { product, qty, sizeMm, textMode } = batch;
+        // Convert mm to px at 96dpi for canvas rendering, scaled cleanly via CSS mm
+        const pxSize = Math.round(sizeMm * 3.78);
+        const stickerWidthMm = Math.max(sizeMm + 4, textMode === "full" ? 26 : sizeMm + 4);
+
+        for (let i = 0; i < qty; i++) {
+          totalCount++;
+          const sticker = document.createElement("div");
+          sticker.className = "qr-sticker";
+          sticker.style.width = stickerWidthMm + "mm";
+
+          const qrHolder = document.createElement("div");
+          qrHolder.style.width = sizeMm + "mm";
+          qrHolder.style.height = sizeMm + "mm";
+          sticker.appendChild(qrHolder);
+
+          // Low error correction + 8-char payload produces minimum 21x21 module matrix for ultra-tiny readability
+          new QRCode(qrHolder, {
+            text: product.sku,
+            width: pxSize,
+            height: pxSize,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.L
+          });
+
+          // Ensure generated img/canvas fills exact mm box cleanly
+          const img = qrHolder.querySelector("img") || qrHolder.querySelector("canvas");
+          if (img) {
+            img.style.width = sizeMm + "mm";
+            img.style.height = sizeMm + "mm";
+            img.style.display = "block";
           }
-          stopScanner();
-        },
-        () => {}
-      ).catch(err => {
-        alert("Camera access error: " + err);
-        stopScanner();
+
+          if (textMode === "full") {
+            const nameEl = document.createElement("div");
+            nameEl.className = "st-name";
+            nameEl.textContent = product.name;
+            sticker.appendChild(nameEl);
+          }
+
+          const metaEl = document.createElement("div");
+          metaEl.className = "st-meta";
+          metaEl.textContent = textMode === "sku-only"
+            ? product.sku
+            : `${product.sku} ₹${product.price}`;
+          sticker.appendChild(metaEl);
+
+          area.appendChild(sticker);
+        }
       });
+
+      document.getElementById("total-stickers-count").textContent = totalCount;
     }
 
-    function stopScanner() {
-      if (html5QrCodeScanner) {
-        html5QrCodeScanner.stop().then(() => {
-          document.getElementById('scannerWrapper').style.display = 'none';
-        }).catch(() => {
-          document.getElementById('scannerWrapper').style.display = 'none';
-        });
-      } else {
-        document.getElementById('scannerWrapper').style.display = 'none';
-      }
+    function printLabelsNow() {
+      if (printQueue.length === 0) return toast("Add stickers to the print sheet first");
+      document.body.classList.remove("printing-receipt");
+      document.body.classList.add("printing-labels");
+      window.print();
+      document.body.classList.remove("printing-labels");
+    }
+
+    // ================= SALES HISTORY =================
+    function renderSalesTable() {
+      const tbody = document.getElementById("sales-tbody");
+      tbody.innerHTML = sales.map((s, idx) => `
+        <tr>
+          <td><span class="sku-pill">${s.billId}</span></td>
+          <td style="font-size:0.84rem;">${escapeHtml(s.date)}</td>
+          <td>${escapeHtml(s.customer)}</td>
+          <td>${(s.items || []).reduce((a, b) => a + b.qty, 0)} items</td>
+          <td>${escapeHtml(s.paymentMode)}</td>
+          <td style="font-weight:700;">₹${s.total.toFixed(2)}</td>
+          <td><button class="btn btn-sm" onclick='showReceiptModal(${JSON.stringify(s).replace(/'/g, "&#39;")})'>View</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
     }
   </script>
 </body>
