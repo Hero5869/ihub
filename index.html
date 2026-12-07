@@ -2,12 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Store QR Inventory & POS</title>
-  <!-- QR Generator (Version 1 Micro-capable, pure canvas/SVG) -->
+  <!-- QR Generator -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <!-- Fast Camera Barcode/QR Scanner -->
+  <!-- Camera Barcode/QR Scanner -->
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <!-- Receipt-to-Image Renderer for Android Share -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     :root {
       --bg: #f8fafc;
@@ -42,7 +44,7 @@
     .brand { font-weight: 700; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; }
     .badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 99px; background: #eff6ff; color: var(--primary); font-weight: 600; }
 
-    nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    nav { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .tab-btn {
       background: transparent;
       border: 1px solid transparent;
@@ -57,7 +59,7 @@
     .tab-btn:hover { background: #f1f5f9; color: var(--text); }
     .tab-btn.active { background: #eff6ff; color: var(--primary); border-color: #bfdbfe; }
 
-    .container { max-width: 1200px; margin: 20px auto; padding: 0 16px; }
+    .container { max-width: 1200px; margin: 18px auto; padding: 0 14px; }
     .view { display: none; }
     .view.active { display: block; }
 
@@ -66,11 +68,11 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
       box-shadow: 0 1px 2px rgba(0,0,0,0.03);
     }
-    .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
     .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; }
     @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
@@ -87,14 +89,14 @@
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
     label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
 
-    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 9px 16px;
+      padding: 9px 14px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -109,19 +111,29 @@
     .btn-primary:hover { background: var(--primary-hover); }
     .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
     .btn-danger { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
-    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
 
     /* Tables */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
-    th { background: #f8fafc; color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.03em; }
     tr:hover td { background: #f8fafc; }
     .sku-pill { font-family: monospace; font-weight: 700; background: #f1f5f9; padding: 3px 7px; border-radius: 5px; letter-spacing: 0.5px; }
 
     /* Scanner Box */
-    #camera-box { width: 100%; max-width: 380px; margin: 10px auto; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
-    .scan-bar { display: flex; gap: 8px; margin-bottom: 10px; }
+    #camera-wrapper {
+      display: none;
+      margin: 10px auto;
+      max-width: 400px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      background: #f8fafc;
+    }
+    #camera-box { width: 100%; border-radius: 8px; overflow: hidden; background: #000; min-height: 220px; }
+    .cam-controls { display: flex; gap: 6px; margin-top: 8px; align-items: center; }
+    .scan-bar { display: flex; gap: 6px; margin-bottom: 10px; }
 
     /* Print Sheet Preview */
     .print-grid {
@@ -150,20 +162,33 @@
 
     /* Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15,23,42,0.5);
-      display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 14px;
     }
     .modal-backdrop.open { display: flex; }
-    .modal { background: #fff; border-radius: 12px; max-width: 480px; width: 100%; padding: 20px; max-height: 90vh; overflow-y: auto; }
+    .modal { background: #fff; border-radius: 12px; max-width: 440px; width: 100%; padding: 18px; max-height: 92vh; overflow-y: auto; }
+
+    #receipt-print-area { background: #ffffff; padding: 14px; border: 1px solid #e2e8f0; border-radius: 8px; color: #000; }
 
     /* Toast */
     #toast {
-      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
-      padding: 10px 16px; border-radius: 8px; font-size: 0.9rem; opacity: 0; pointer-events: none; transition: 0.25s; z-index: 200;
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff;
+      padding: 10px 18px; border-radius: 99px; font-size: 0.88rem; opacity: 0; pointer-events: none; transition: 0.25s; z-index: 200; white-space: nowrap;
     }
     #toast.show { opacity: 1; }
 
-    /* PRINT MEDIA RULES */
+    /* STRIPPED-DOWN MOBILE VERSION (Scan & Bill Only) */
+    @media (max-width: 768px) {
+      .desktop-only { display: none !important; }
+      header { padding: 10px 14px; }
+      .brand { font-size: 1rem; }
+      .container { margin: 10px auto; padding: 0 10px; }
+      .card { padding: 13px; margin-bottom: 12px; }
+      .mobile-hide-search { display: none; }
+      .btn-desktop-print { display: none; }
+    }
+
+    /* PRINT MEDIA RULES (Desktop) */
     @media print {
       body * { visibility: hidden; }
       body.printing-labels #print-area, body.printing-labels #print-area * { visibility: visible; }
@@ -172,7 +197,7 @@
       }
       body.printing-receipt #receipt-print-area, body.printing-receipt #receipt-print-area * { visibility: visible; }
       body.printing-receipt #receipt-print-area {
-        position: absolute; left: 0; top: 0; width: 80mm; padding: 4mm; font-family: monospace;
+        position: absolute; left: 0; top: 0; width: 80mm; padding: 4mm; font-family: monospace; border: none;
       }
     }
   </style>
@@ -181,18 +206,21 @@
 
   <!-- Login / Setup Screen -->
   <div id="setup-screen" class="modal-backdrop open">
-    <div class="modal">
-      <h2 style="margin-bottom:6px;">Store QR Inventory & POS</h2>
-      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:16px;">Connect your Google Apps Script Web App URL and PIN.</p>
-      <div style="margin-bottom:12px;">
+    <div class="modal" style="max-width:380px;">
+      <h2 style="margin-bottom:4px;">Store QR POS</h2>
+      <p id="setup-subtitle" style="font-size:0.85rem; color:var(--muted); margin-bottom:16px;">Enter your Admin PIN to unlock.</p>
+      <div id="url-field-group" style="margin-bottom:12px;">
         <label>Apps Script Web App URL</label>
         <input type="url" id="cfg-url" placeholder="https://script.google.com/macros/s/AKfycbw9SHY1Dx6RT1TUMN-Wk34w56wINN71gFzZFFkEpqYMitjKbVoGashVTWGE6yagcr4/exec" />
       </div>
       <div style="margin-bottom:16px;">
         <label>Admin PIN</label>
-        <input type="password" id="cfg-pin" placeholder="Enter PIN (default: 1234)" />
+        <input type="password" id="cfg-pin" inputmode="numeric" placeholder="Enter PIN" onkeydown="if(event.key==='Enter') connectBackend()" />
       </div>
-      <button class="btn btn-primary" style="width:100%;" onclick="connectBackend()">Connect & Sync Inventory</button>
+      <button class="btn btn-primary" style="width:100%; padding:11px;" onclick="connectBackend()">Unlock & Sync</button>
+      <div id="change-url-link" style="display:none; text-align:center; margin-top:10px;">
+        <a href="#" style="font-size:0.78rem; color:var(--muted);" onclick="document.getElementById('url-field-group').style.display='block'; this.style.display='none'; return false;">Edit Backend URL</a>
+      </div>
     </div>
   </div>
 
@@ -203,10 +231,10 @@
       <span class="badge" id="sync-status">Offline</span>
     </div>
     <nav>
-      <button class="tab-btn active" onclick="switchTab('pos', this)">1. Scan & Bill</button>
-      <button class="tab-btn" onclick="switchTab('inventory', this)">2. Products</button>
-      <button class="tab-btn" onclick="switchTab('labels', this)">3. Print QR Labels</button>
-      <button class="tab-btn" onclick="switchTab('sales', this)">4. Sales History</button>
+      <button class="tab-btn active desktop-only" onclick="switchTab('pos', this)">1. Scan & Bill</button>
+      <button class="tab-btn desktop-only" onclick="switchTab('inventory', this)">2. Products</button>
+      <button class="tab-btn desktop-only" onclick="switchTab('labels', this)">3. Print QR Labels</button>
+      <button class="tab-btn desktop-only" onclick="switchTab('sales', this)">4. Sales History</button>
       <button class="btn btn-sm" onclick="syncData()">Sync</button>
       <button class="btn btn-sm" onclick="logout()">Lock</button>
     </nav>
@@ -214,39 +242,48 @@
 
   <div class="container">
 
-    <!-- TAB 1: SCANNER & ONE-CLICK BILLING -->
+    <!-- TAB 1: SCANNER & ONE-CLICK BILLING (Primary View on Desktop & Mobile) -->
     <div id="view-pos" class="view active">
       <div class="grid-2">
         <!-- Left: Scanner & Lookup -->
         <div>
           <div class="card">
             <div class="card-title">
-              <span>Instant QR / SKU Scanner</span>
+              <span>QR / SKU Scanner</span>
               <select id="scan-mode" style="width:auto; padding:4px 8px; font-size:0.82rem;">
-                <option value="bill">Mode: Add to Bill</option>
-                <option value="inspect">Mode: Inspect / Check Price</option>
+                <option value="bill">Add to Bill</option>
+                <option value="inspect">Check Price / Info</option>
               </select>
             </div>
 
             <div class="scan-bar">
-              <input type="text" id="sku-input" placeholder="Scan QR or type 8-char SKU & press Enter..." autofocus />
+              <input type="text" id="sku-input" placeholder="Scan QR or enter 8-char SKU..." autofocus />
               <button class="btn btn-primary" onclick="handleManualScan()">Go</button>
               <button class="btn" id="cam-toggle-btn" onclick="toggleCamera()">Camera</button>
             </div>
 
-            <div id="camera-box" style="display:none;"></div>
+            <!-- Auto-Refreshing Camera Box -->
+            <div id="camera-wrapper">
+              <div id="camera-box"></div>
+              <div class="cam-controls">
+                <select id="cam-device-select" style="font-size:0.8rem; padding:5px 8px;" onchange="restartCameraStream()">
+                  <option value="">Auto Camera</option>
+                </select>
+                <button class="btn btn-sm" type="button" onclick="restartCameraStream(true)">Refresh Cam</button>
+              </div>
+            </div>
 
-            <!-- Quick Search Dropdown -->
+            <!-- Quick Search -->
             <div style="margin-top:10px;">
-              <input type="text" id="pos-search" placeholder="Or search product by name / category..." oninput="renderQuickList()" />
-              <div id="pos-quick-list" style="margin-top:8px; max-height:220px; overflow-y:auto;"></div>
+              <input type="text" id="pos-search" placeholder="Search product by name or SKU..." oninput="renderQuickList()" />
+              <div id="pos-quick-list" style="margin-top:6px; max-height:190px; overflow-y:auto;"></div>
             </div>
           </div>
 
           <!-- Inspected Product Card -->
           <div class="card" id="inspect-card" style="display:none; border-color:#93c5fd; background:#eff6ff;">
             <div class="card-title">
-              <span>Product Details</span>
+              <span>Product Info</span>
               <button class="btn btn-sm" onclick="document.getElementById('inspect-card').style.display='none'">Close</button>
             </div>
             <div id="inspect-body"></div>
@@ -262,21 +299,21 @@
 
           <div class="form-row">
             <div>
-              <label>Customer Name (Optional)</label>
+              <label>Customer Name</label>
               <input type="text" id="bill-customer" placeholder="Walk-in Customer" />
             </div>
             <div>
-              <label>Phone (Optional)</label>
+              <label>Phone</label>
               <input type="tel" id="bill-phone" placeholder="Mobile number" />
             </div>
           </div>
 
-          <div class="table-wrap" style="max-height:290px; overflow-y:auto; margin-bottom:12px;">
+          <div class="table-wrap" style="max-height:280px; overflow-y:auto; margin-bottom:12px;">
             <table>
               <thead>
                 <tr>
                   <th>Item</th>
-                  <th style="width:85px;">Qty</th>
+                  <th style="width:78px;">Qty</th>
                   <th>Price</th>
                   <th>Total</th>
                   <th></th>
@@ -308,15 +345,15 @@
             <span style="font-size:1.5rem; font-weight:800;" id="bill-total">₹0.00</span>
           </div>
 
-          <button class="btn btn-success" style="width:100%; padding:12px; font-size:1rem;" onclick="checkoutBill()">
-            One-Click Generate Bill & Deduct Stock
+          <button class="btn btn-success" style="width:100%; padding:13px; font-size:1rem;" onclick="checkoutBill()">
+            Generate Bill
           </button>
         </div>
       </div>
     </div>
 
-    <!-- TAB 2: INVENTORY MANAGEMENT -->
-    <div id="view-inventory" class="view">
+    <!-- TAB 2: INVENTORY MANAGEMENT (Desktop Only) -->
+    <div id="view-inventory" class="view desktop-only">
       <div class="card">
         <div class="card-title">
           <span id="form-heading">Add New Product</span>
@@ -384,8 +421,8 @@
       </div>
     </div>
 
-    <!-- TAB 3: MICRO-QR STICKER GENERATOR -->
-    <div id="view-labels" class="view">
+    <!-- TAB 3: MICRO-QR STICKER GENERATOR (Desktop Only) -->
+    <div id="view-labels" class="view desktop-only">
       <div class="card">
         <div class="card-title">
           <span>Custom QR Sticker Print Queue</span>
@@ -429,14 +466,14 @@
       <div class="card">
         <div class="card-title">
           <span>Print Preview (<span id="total-stickers-count">0</span> stickers)</span>
-          <span style="font-size:0.8rem; color:var(--muted);">Tip: Set printer margins to "Minimum" or "None" for max density</span>
+          <span style="font-size:0.8rem; color:var(--muted);">Tip: Set printer margins to "Minimum" or "None"</span>
         </div>
         <div id="print-area" class="print-grid"></div>
       </div>
     </div>
 
-    <!-- TAB 4: SALES HISTORY -->
-    <div id="view-sales" class="view">
+    <!-- TAB 4: SALES HISTORY (Desktop Only) -->
+    <div id="view-sales" class="view desktop-only">
       <div class="card">
         <div class="card-title"><span>Recent Bills</span></div>
         <div class="table-wrap">
@@ -460,12 +497,13 @@
 
   </div>
 
-  <!-- Receipt Modal -->
+  <!-- Receipt Modal (Share Image on Android + Print on Desktop) -->
   <div id="receipt-modal" class="modal-backdrop">
-    <div class="modal" style="max-width:360px;">
+    <div class="modal" style="max-width:380px;">
       <div id="receipt-print-area"></div>
-      <div style="display:flex; gap:8px; margin-top:16px;">
-        <button class="btn btn-primary" style="flex:1;" onclick="printReceiptNow()">Print Receipt</button>
+      <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
+        <button class="btn btn-success" style="flex:1;" id="share-bill-btn" onclick="shareBillAsImage()">Share Image</button>
+        <button class="btn btn-primary btn-desktop-print" style="flex:1;" onclick="printReceiptNow()">Print</button>
         <button class="btn" style="flex:1;" onclick="document.getElementById('receipt-modal').classList.remove('open')">Close</button>
       </div>
     </div>
@@ -474,17 +512,25 @@
   <div id="toast"></div>
 
   <script>
+    // =========================================================================
+    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL INSIDE THE QUOTES BELOW:
+    // Example: const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycb.../exec";
+    // When set, the login screen will ONLY ask for your Admin PIN.
+    // =========================================================================
+    const DEFAULT_API_URL = "";
+
     // ================= STATE =================
-    let API_URL = localStorage.getItem("pos_api_url") || "";
+    let API_URL = DEFAULT_API_URL || localStorage.getItem("pos_api_url") || "";
     let API_PIN = localStorage.getItem("pos_api_pin") || "";
     let products = [];
     let sales = [];
     let cart = [];
     let printQueue = [];
+    let currentReceiptBill = null;
+
     let html5QrScanner = null;
     let cameraRunning = false;
 
-    // Audio beep feedback for instant scan confirmation
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     function beep(freq = 880, duration = 90) {
       try {
@@ -507,9 +553,8 @@
       setTimeout(() => el.classList.remove("show"), 2600);
     }
 
-    // ================= SKU GENERATOR (8-CHAR ALPHANUMERIC, NO SPECIAL CHARS) =================
+    // ================= SKU GENERATOR =================
     function generateSKU() {
-      // Excludes O, 0, I, 1 to avoid visual confusion while keeping 32^8 = 1.09 trillion combinations
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
       let sku = "";
       do {
@@ -524,20 +569,41 @@
     // ================= INIT & BACKEND SYNC =================
     window.addEventListener("DOMContentLoaded", () => {
       document.getElementById("prod-sku").value = generateSKU();
-      if (API_URL && API_PIN) {
+
+      // Hide URL box automatically if hardcoded or saved
+      if (API_URL) {
         document.getElementById("cfg-url").value = API_URL;
+        document.getElementById("url-field-group").style.display = "none";
+        document.getElementById("change-url-link").style.display = "block";
+      } else {
+        document.getElementById("setup-subtitle").textContent = "Connect your Apps Script Web App URL and Admin PIN.";
+      }
+
+      if (API_URL && API_PIN) {
         document.getElementById("cfg-pin").value = API_PIN;
         document.getElementById("setup-screen").classList.remove("open");
         syncData();
       }
     });
 
+    // Cleanly stop camera tracks on page unload/refresh so virtual webcam extensions don't lock up
+    window.addEventListener("beforeunload", () => {
+      forceReleaseCameraHardware();
+    });
+
     async function connectBackend() {
-      const url = document.getElementById("cfg-url").value.trim();
-      const pin = document.getElementById("cfg-pin").value.trim();
-      if (!url || !pin) return toast("Enter both Web App URL and PIN");
-      API_URL = url;
-      API_PIN = pin;
+      const urlInput = document.getElementById("cfg-url").value.trim();
+      const pinInput = document.getElementById("cfg-pin").value.trim();
+      const targetUrl = urlInput || DEFAULT_API_URL;
+
+      if (!targetUrl) {
+        document.getElementById("url-field-group").style.display = "block";
+        return toast("Please enter your Apps Script URL");
+      }
+      if (!pinInput) return toast("Please enter your Admin PIN");
+
+      API_URL = targetUrl;
+      API_PIN = pinInput;
       const ok = await syncData();
       if (ok) {
         localStorage.setItem("pos_api_url", API_URL);
@@ -549,6 +615,10 @@
     function logout() {
       localStorage.removeItem("pos_api_pin");
       document.getElementById("cfg-pin").value = "";
+      if (API_URL) {
+        document.getElementById("url-field-group").style.display = "none";
+        document.getElementById("change-url-link").style.display = "block";
+      }
       document.getElementById("setup-screen").classList.add("open");
     }
 
@@ -562,8 +632,8 @@
         });
         const data = await res.json();
         if (data.status === "unauthorized") {
-          statusBadge.textContent = "Auth Error";
-          toast("Invalid PIN");
+          statusBadge.textContent = "Wrong PIN";
+          toast("Invalid Admin PIN");
           return null;
         }
         if (data.status !== "ok") {
@@ -571,7 +641,7 @@
           toast(data.message || "Server error");
           return null;
         }
-        statusBadge.textContent = "Synced (" + (data.products ? data.products.length : products.length) + " items)";
+        statusBadge.textContent = "Synced (" + (data.products ? data.products.length : products.length) + ")";
         return data;
       } catch (err) {
         statusBadge.textContent = "Offline";
@@ -604,11 +674,11 @@
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       document.getElementById("view-" + tabName).classList.add("active");
-      btn.classList.add("active");
+      if (btn) btn.classList.add("active");
       if (tabName === "pos") document.getElementById("sku-input").focus();
     }
 
-    // ================= SCANNER LOGIC (USB WEDGE + CAMERA) =================
+    // ================= SCANNER + AUTO-REFRESH CAMERA =================
     document.getElementById("sku-input").addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -650,64 +720,147 @@
       document.getElementById("inspect-body").innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:start; gap:10px;">
           <div>
-            <div style="font-size:1.1rem; font-weight:700;">${escapeHtml(p.name)}</div>
-            <div style="font-size:0.82rem; color:var(--muted); margin:2px 0;">
-              SKU: <span class="sku-pill">${p.sku}</span> &bull; Category: <b>${escapeHtml(p.category)}</b>
+            <div style="font-size:1.05rem; font-weight:700;">${escapeHtml(p.name)}</div>
+            <div style="font-size:0.8rem; color:var(--muted); margin:2px 0;">
+              SKU: <span class="sku-pill">${p.sku}</span> &bull; <b>${escapeHtml(p.category)}</b>
             </div>
-            <div style="font-size:0.88rem; margin-top:6px;">${escapeHtml(p.description || "No description")}</div>
+            <div style="font-size:0.85rem; margin-top:4px;">${escapeHtml(p.description || "")}</div>
           </div>
           <div style="text-align:right;">
-            <div style="font-size:1.25rem; font-weight:800; color:var(--primary);">₹${p.price.toFixed(2)}</div>
-            <div style="font-size:0.82rem; color:${p.stock > 0 ? 'var(--success)' : 'var(--danger)'}; font-weight:600;">
+            <div style="font-size:1.2rem; font-weight:800; color:var(--primary);">₹${p.price.toFixed(2)}</div>
+            <div style="font-size:0.8rem; color:${p.stock > 0 ? 'var(--success)' : 'var(--danger)'}; font-weight:600;">
               Stock: ${p.stock}
             </div>
           </div>
         </div>
         <div style="margin-top:10px; display:flex; gap:8px;">
           <button class="btn btn-sm btn-primary" onclick="addToCart('${p.sku}')">+ Add to Bill</button>
-          <button class="btn btn-sm" onclick="editProduct('${p.sku}')">Edit Product</button>
+          <button class="btn btn-sm desktop-only" onclick="editProduct('${p.sku}')">Edit Product</button>
         </div>
       `;
     }
 
+    // Force-kill any hung video tracks (critical for smartphone virtual webcam extensions)
+    async function forceReleaseCameraHardware() {
+      try {
+        if (html5QrScanner && cameraRunning) {
+          await html5QrScanner.stop();
+        }
+      } catch (e) {}
+      try {
+        if (html5QrScanner) {
+          html5QrScanner.clear();
+        }
+      } catch (e) {}
+      const videoEl = document.querySelector("#camera-box video");
+      if (videoEl && videoEl.srcObject) {
+        videoEl.srcObject.getTracks().forEach(t => t.stop());
+        videoEl.srcObject = null;
+      }
+      cameraRunning = false;
+    }
+
+    async function refreshCameraDevices() {
+      const select = document.getElementById("cam-device-select");
+      const prevVal = select.value;
+      try {
+        // Request brief permission pulse so browser refreshes newly attached virtual camera extensions
+        const tempStream = await navigator.mediaDevices.getUserMedia({ video: true });
+        tempStream.getTracks().forEach(t => t.stop());
+
+        const devices = await Html5Qrcode.getCameras();
+        select.innerHTML = `<option value="">Auto Camera (Rear / Virtual)</option>`;
+        devices.forEach((dev, i) => {
+          const opt = document.createElement("option");
+          opt.value = dev.id;
+          opt.textContent = dev.label || `Camera ${i + 1}`;
+          select.appendChild(opt);
+        });
+        if (prevVal && devices.some(d => d.id === prevVal)) {
+          select.value = prevVal;
+        }
+        return devices;
+      } catch (e) {
+        return [];
+      }
+    }
+
     let lastScanTime = 0;
     let lastScanCode = "";
-    function toggleCamera() {
-      const box = document.getElementById("camera-box");
+
+    async function toggleCamera() {
+      const wrapper = document.getElementById("camera-wrapper");
       const btn = document.getElementById("cam-toggle-btn");
 
-      if (cameraRunning && html5QrScanner) {
-        html5QrScanner.stop().then(() => {
-          box.style.display = "none";
-          btn.textContent = "Camera";
-          cameraRunning = false;
-        });
+      if (cameraRunning) {
+        await forceReleaseCameraHardware();
+        wrapper.style.display = "none";
+        btn.textContent = "Camera";
         return;
       }
 
-      box.style.display = "block";
+      wrapper.style.display = "block";
       btn.textContent = "Stop Cam";
+      await restartCameraStream(false);
+    }
+
+    async function restartCameraStream(showFeedback = true) {
+      const wrapper = document.getElementById("camera-wrapper");
+      const btn = document.getElementById("cam-toggle-btn");
+
+      await forceReleaseCameraHardware();
+      document.getElementById("camera-box").innerHTML = "";
+
+      const devices = await refreshCameraDevices();
+      const chosenId = document.getElementById("cam-device-select").value;
+
+      // Prefer selected device, otherwise rear camera on phone or virtual webcam on desktop
+      const cameraConfig = chosenId
+        ? { deviceId: { exact: chosenId } }
+        : { facingMode: "environment" };
+
       html5QrScanner = new Html5Qrcode("camera-box");
-      html5QrScanner.start(
-        { facingMode: "environment" },
-        { fps: 12, qrbox: { width: 200, height: 200 } },
-        (decodedText) => {
-          const clean = decodedText.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
-          const now = Date.now();
-          // 1.4s cooldown for identical consecutive scan so it doesn't double-add accidentally
-          if (clean === lastScanCode && now - lastScanTime < 1400) return;
-          lastScanCode = clean;
-          lastScanTime = now;
-          processScannedCode(clean);
-        },
-        () => {}
-      ).then(() => {
+      try {
+        await html5QrScanner.start(
+          cameraConfig,
+          { fps: 14, qrbox: { width: 210, height: 210 } },
+          (decodedText) => {
+            const clean = decodedText.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+            const now = Date.now();
+            if (clean === lastScanCode && now - lastScanTime < 1400) return;
+            lastScanCode = clean;
+            lastScanTime = now;
+            processScannedCode(clean);
+          },
+          () => {}
+        );
         cameraRunning = true;
-      }).catch(err => {
-        toast("Camera access denied or unavailable");
-        box.style.display = "none";
+        if (showFeedback) toast("Camera refreshed");
+      } catch (err) {
+        // Fallback to first available camera ID if facingMode fails on desktop virtual cam
+        if (!chosenId && devices.length > 0) {
+          try {
+            await html5QrScanner.start(
+              devices[0].id,
+              { fps: 14, qrbox: { width: 210, height: 210 } },
+              (decodedText) => {
+                const clean = decodedText.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+                const now = Date.now();
+                if (clean === lastScanCode && now - lastScanTime < 1400) return;
+                lastScanCode = clean;
+                lastScanTime = now;
+                processScannedCode(clean);
+              },
+              () => {}
+            );
+            cameraRunning = true;
+            return;
+          } catch (e2) {}
+        }
+        toast("Camera unavailable — check permissions or click Refresh Cam");
+        wrapper.style.display = "none";
         btn.textContent = "Camera";
-      });
+      }
     }
 
     function renderQuickList() {
@@ -715,13 +868,13 @@
       const list = document.getElementById("pos-quick-list");
       const matches = products.filter(p =>
         !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)
-      ).slice(0, 15);
+      ).slice(0, 12);
 
       list.innerHTML = matches.map(p => `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 8px; border-bottom:1px solid var(--border);">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 6px; border-bottom:1px solid var(--border);">
           <div>
-            <div style="font-weight:600; font-size:0.9rem;">${escapeHtml(p.name)}</div>
-            <div style="font-size:0.78rem; color:var(--muted);">${p.sku} &bull; Stock: ${p.stock}</div>
+            <div style="font-weight:600; font-size:0.88rem;">${escapeHtml(p.name)}</div>
+            <div style="font-size:0.75rem; color:var(--muted);">${p.sku} &bull; Stock: ${p.stock}</div>
           </div>
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-weight:700;">₹${p.price}</span>
@@ -778,14 +931,14 @@
         return `
           <tr>
             <td>
-              <div style="font-weight:600;">${escapeHtml(item.name)}</div>
-              <div style="font-size:0.75rem; color:var(--muted);">${item.sku}</div>
+              <div style="font-weight:600; font-size:0.88rem;">${escapeHtml(item.name)}</div>
+              <div style="font-size:0.74rem; color:var(--muted);">${item.sku}</div>
             </td>
             <td>
-              <input type="number" min="1" value="${item.qty}" style="padding:4px 6px; width:65px;"
+              <input type="number" min="1" value="${item.qty}" style="padding:4px 6px; width:60px;"
                 onchange="updateCartQty('${item.sku}', this.value)" />
             </td>
-            <td>₹${item.price.toFixed(2)}</td>
+            <td>₹${item.price.toFixed(0)}</td>
             <td style="font-weight:700;">₹${lineTotal.toFixed(2)}</td>
             <td><button class="btn btn-sm btn-danger" onclick="updateCartQty('${item.sku}', 0)">×</button></td>
           </tr>
@@ -823,45 +976,95 @@
       document.getElementById("bill-customer").value = "";
       document.getElementById("bill-phone").value = "";
       showReceiptModal(res.bill);
-      toast("Bill generated & stock updated!");
+      toast("Bill generated!");
     }
 
     function showReceiptModal(bill) {
+      currentReceiptBill = bill;
       const area = document.getElementById("receipt-print-area");
       area.innerHTML = `
-        <div style="text-align:center; border-bottom:1px dashed #000; padding-bottom:8px; margin-bottom:8px;">
-          <div style="font-weight:800; font-size:1.1rem;">TAX INVOICE / RECEIPT</div>
-          <div style="font-size:0.8rem;">${bill.billId} &bull; ${bill.date}</div>
-          <div style="font-size:0.8rem;">Customer: ${escapeHtml(bill.customer)} ${bill.phone ? '(' + escapeHtml(bill.phone) + ')' : ''}</div>
+        <div style="text-align:center; border-bottom:1px dashed #334155; padding-bottom:8px; margin-bottom:8px;">
+          <div style="font-weight:800; font-size:1.1rem; letter-spacing:0.5px;">STORE RECEIPT</div>
+          <div style="font-size:0.78rem; color:#334155;">${bill.billId} &bull; ${bill.date}</div>
+          <div style="font-size:0.8rem; margin-top:2px;">Customer: <b>${escapeHtml(bill.customer)}</b> ${bill.phone ? '(' + escapeHtml(bill.phone) + ')' : ''}</div>
         </div>
-        <table style="width:100%; font-size:0.82rem; border-collapse:collapse;">
+        <table style="width:100%; font-size:0.84rem; border-collapse:collapse;">
           <thead>
-            <tr style="border-bottom:1px solid #000;">
-              <th style="text-align:left; padding:4px 0;">Item</th>
-              <th style="text-align:center;">Qty</th>
-              <th style="text-align:right;">Amt</th>
+            <tr style="border-bottom:1px solid #0f172a;">
+              <th style="text-align:left; padding:4px 0; background:none; color:#000;">Item</th>
+              <th style="text-align:center; background:none; color:#000;">Qty</th>
+              <th style="text-align:right; background:none; color:#000;">Amt</th>
             </tr>
           </thead>
           <tbody>
             ${(bill.items || []).map(it => `
               <tr>
-                <td style="padding:4px 0;">${escapeHtml(it.name)}</td>
-                <td style="text-align:center;">${it.qty}</td>
-                <td style="text-align:right;">₹${(it.price * it.qty).toFixed(2)}</td>
+                <td style="padding:5px 0; border-bottom:1px solid #f1f5f9;">${escapeHtml(it.name)}</td>
+                <td style="text-align:center; border-bottom:1px solid #f1f5f9;">${it.qty}</td>
+                <td style="text-align:right; border-bottom:1px solid #f1f5f9;">₹${(it.price * it.qty).toFixed(2)}</td>
               </tr>
             `).join("")}
           </tbody>
         </table>
-        <div style="border-top:1px dashed #000; margin-top:8px; padding-top:8px; font-size:0.88rem;">
+        <div style="border-top:1px dashed #334155; margin-top:8px; padding-top:8px; font-size:0.88rem;">
           <div style="display:flex; justify-content:space-between;"><span>Subtotal:</span><span>₹${bill.subtotal.toFixed(2)}</span></div>
           ${bill.discount > 0 ? `<div style="display:flex; justify-content:space-between;"><span>Discount:</span><span>-₹${bill.discount.toFixed(2)}</span></div>` : ""}
-          <div style="display:flex; justify-content:space-between; font-weight:800; font-size:1rem; margin-top:4px;">
+          <div style="display:flex; justify-content:space-between; font-weight:800; font-size:1.05rem; margin-top:4px;">
             <span>TOTAL (${bill.paymentMode}):</span><span>₹${bill.total.toFixed(2)}</span>
           </div>
         </div>
-        <div style="text-align:center; font-size:0.75rem; margin-top:12px;">Thank you for shopping with us!</div>
+        <div style="text-align:center; font-size:0.75rem; color:#475569; margin-top:12px;">Thank you for your business!</div>
       `;
       document.getElementById("receipt-modal").classList.add("open");
+    }
+
+    // Convert receipt HTML into a crisp PNG image and trigger native Android Share Sheet
+    async function shareBillAsImage() {
+      const receiptEl = document.getElementById("receipt-print-area");
+      const btn = document.getElementById("share-bill-btn");
+      btn.textContent = "Preparing...";
+      btn.disabled = true;
+
+      try {
+        const canvas = await html2canvas(receiptEl, {
+          scale: 3,
+          backgroundColor: "#ffffff",
+          useCORS: true
+        });
+
+        canvas.toBlob(async (blob) => {
+          btn.textContent = "Share Image";
+          btn.disabled = false;
+          if (!blob) return toast("Could not render receipt image");
+
+          const fileName = (currentReceiptBill ? currentReceiptBill.billId : "Receipt") + ".png";
+          const file = new File([blob], fileName, { type: "image/png" });
+
+          // Native Android / Mobile Share Sheet with image file attached
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({
+                title: "Store Receipt " + (currentReceiptBill ? currentReceiptBill.billId : ""),
+                text: `Bill Total: ₹${currentReceiptBill ? currentReceiptBill.total.toFixed(2) : ""}`,
+                files: [file]
+              });
+            } catch (shareErr) {
+              if (shareErr.name !== "AbortError") toast("Share cancelled");
+            }
+          } else {
+            // Desktop fallback: download PNG directly
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = fileName;
+            link.click();
+            toast("Receipt image downloaded");
+          }
+        }, "image/png");
+      } catch (err) {
+        btn.textContent = "Share Image";
+        btn.disabled = false;
+        toast("Error generating image");
+      }
     }
 
     function printReceiptNow() {
@@ -871,7 +1074,7 @@
       document.body.classList.remove("printing-receipt");
     }
 
-    // ================= PRODUCT CRUD =================
+    // ================= PRODUCT CRUD (Desktop) =================
     function resetProductForm() {
       document.getElementById("form-heading").textContent = "Add New Product";
       document.getElementById("prod-sku").value = generateSKU();
@@ -961,7 +1164,7 @@
       document.getElementById("cat-list").innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">`).join("");
     }
 
-    // ================= TINY QR LABEL GENERATOR =================
+    // ================= TINY QR LABEL GENERATOR (Desktop) =================
     function populateLabelSelect() {
       const sel = document.getElementById("label-product-select");
       sel.innerHTML = products.map(p =>
@@ -999,7 +1202,6 @@
 
       printQueue.forEach((batch) => {
         const { product, qty, sizeMm, textMode } = batch;
-        // Convert mm to px at 96dpi for canvas rendering, scaled cleanly via CSS mm
         const pxSize = Math.round(sizeMm * 3.78);
         const stickerWidthMm = Math.max(sizeMm + 4, textMode === "full" ? 26 : sizeMm + 4);
 
@@ -1014,7 +1216,6 @@
           qrHolder.style.height = sizeMm + "mm";
           sticker.appendChild(qrHolder);
 
-          // Low error correction + 8-char payload produces minimum 21x21 module matrix for ultra-tiny readability
           new QRCode(qrHolder, {
             text: product.sku,
             width: pxSize,
@@ -1024,7 +1225,6 @@
             correctLevel: QRCode.CorrectLevel.L
           });
 
-          // Ensure generated img/canvas fills exact mm box cleanly
           const img = qrHolder.querySelector("img") || qrHolder.querySelector("canvas");
           if (img) {
             img.style.width = sizeMm + "mm";
@@ -1061,10 +1261,10 @@
       document.body.classList.remove("printing-labels");
     }
 
-    // ================= SALES HISTORY =================
+    // ================= SALES HISTORY (Desktop) =================
     function renderSalesTable() {
       const tbody = document.getElementById("sales-tbody");
-      tbody.innerHTML = sales.map((s, idx) => `
+      tbody.innerHTML = sales.map((s) => `
         <tr>
           <td><span class="sku-pill">${s.billId}</span></td>
           <td style="font-size:0.84rem;">${escapeHtml(s.date)}</td>
