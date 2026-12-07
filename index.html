@@ -14,14 +14,14 @@
     :root {
       --bg: #f8fafc;
       --surface: #ffffff;
-      --border: #e2e8f0;
+      --border: #cbd5e1;
       --text: #0f172a;
-      --muted: #64748b;
+      --muted: #475569;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
       --success: #059669;
       --danger: #dc2626;
-      --radius: 10px;
+      --radius: 12px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -41,8 +41,8 @@
       top: 0;
       z-index: 50;
     }
-    .brand { font-weight: 700; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; }
-    .badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 99px; background: #eff6ff; color: var(--primary); font-weight: 600; }
+    .brand { font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; }
+    .badge { font-size: 0.78rem; padding: 3px 10px; border-radius: 99px; background: #eff6ff; color: var(--primary); font-weight: 700; }
 
     nav { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .tab-btn {
@@ -70,24 +70,24 @@
       border-radius: var(--radius);
       padding: 16px;
       margin-bottom: 14px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
     }
-    .card-title { font-size: 1rem; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .card-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
     .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; }
     @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
 
     input, select, textarea {
       width: 100%;
-      padding: 9px 12px;
+      padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      font-size: 0.92rem;
+      font-size: 0.95rem;
       background: #fff;
       color: var(--text);
     }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
-    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+    label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
 
     .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
 
@@ -96,13 +96,13 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 9px 14px;
+      padding: 10px 14px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-weight: 600;
-      font-size: 0.9rem;
+      font-weight: 700;
+      font-size: 0.92rem;
       cursor: pointer;
       transition: 0.15s;
     }
@@ -111,27 +111,37 @@
     .btn-primary:hover { background: var(--primary-hover); }
     .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
     .btn-danger { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
-    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
 
     /* Tables */
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
     th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
-    th { background: #f8fafc; color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    th { background: #f8fafc; color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
     tr:hover td { background: #f8fafc; }
     .sku-pill { font-family: monospace; font-weight: 700; background: #f1f5f9; padding: 3px 7px; border-radius: 5px; letter-spacing: 0.5px; }
+
+    /* Qty Stepper Buttons */
+    .qty-stepper { display: inline-flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border);
+      background: #f1f5f9; font-size: 1.2rem; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; color: var(--text);
+    }
+    .qty-btn:active { background: #cbd5e1; }
+    .qty-val { font-weight: 800; min-width: 24px; text-align: center; font-size: 1rem; }
 
     /* Scanner Box */
     #camera-wrapper {
       display: none;
       margin: 10px auto;
-      max-width: 400px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      max-width: 420px;
+      border: 2px solid var(--primary);
+      border-radius: 12px;
       padding: 8px;
       background: #f8fafc;
     }
-    #camera-box { width: 100%; border-radius: 8px; overflow: hidden; background: #000; min-height: 220px; }
+    #camera-box { width: 100%; border-radius: 8px; overflow: hidden; background: #000; min-height: 230px; }
     .cam-controls { display: flex; gap: 6px; margin-top: 8px; align-items: center; }
     .scan-bar { display: flex; gap: 6px; margin-bottom: 10px; }
 
@@ -162,30 +172,77 @@
 
     /* Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+      position: fixed; inset: 0; background: rgba(15,23,42,0.65);
       display: none; align-items: center; justify-content: center; z-index: 100; padding: 14px;
     }
     .modal-backdrop.open { display: flex; }
-    .modal { background: #fff; border-radius: 12px; max-width: 440px; width: 100%; padding: 18px; max-height: 92vh; overflow-y: auto; }
+    .modal { background: #fff; border-radius: 14px; max-width: 440px; width: 100%; padding: 20px; max-height: 92vh; overflow-y: auto; }
 
-    #receipt-print-area { background: #ffffff; padding: 14px; border: 1px solid #e2e8f0; border-radius: 8px; color: #000; }
+    #receipt-print-area { background: #ffffff; padding: 16px; border: 1px solid #cbd5e1; border-radius: 8px; color: #000; }
 
     /* Toast */
     #toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff;
-      padding: 10px 18px; border-radius: 99px; font-size: 0.88rem; opacity: 0; pointer-events: none; transition: 0.25s; z-index: 200; white-space: nowrap;
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff;
+      padding: 12px 20px; border-radius: 99px; font-size: 0.95rem; font-weight: 600; opacity: 0; pointer-events: none; transition: 0.25s; z-index: 200; white-space: nowrap;
     }
     #toast.show { opacity: 1; }
 
-    /* STRIPPED-DOWN MOBILE VERSION (Scan & Bill Only) */
+    /* =====================================================================
+       ULTRA-SIMPLE, ELDER-FRIENDLY ANDROID / MOBILE MODE (<= 768px)
+       ===================================================================== */
     @media (max-width: 768px) {
       .desktop-only { display: none !important; }
-      header { padding: 10px 14px; }
-      .brand { font-size: 1rem; }
+      header { padding: 12px 16px; }
+      .brand { font-size: 1.2rem; }
+      .badge { font-size: 0.85rem; padding: 4px 10px; }
+
       .container { margin: 10px auto; padding: 0 10px; }
-      .card { padding: 13px; margin-bottom: 12px; }
-      .mobile-hide-search { display: none; }
-      .btn-desktop-print { display: none; }
+      .card { padding: 16px; margin-bottom: 14px; border-width: 2px; }
+      .card-title { font-size: 1.2rem; }
+
+      /* Giant Touch-Friendly Camera Button */
+      #cam-toggle-btn {
+        width: 100%;
+        padding: 18px 16px;
+        font-size: 1.25rem;
+        border-radius: 12px;
+        background: var(--primary);
+        color: #fff;
+        border: none;
+      }
+      #cam-toggle-btn.cam-active {
+        background: var(--danger);
+      }
+
+      /* Bigger Table Text & Giant +/- Buttons for Elders */
+      table { font-size: 1.05rem; }
+      th { font-size: 0.85rem; padding: 10px 6px; }
+      td { padding: 12px 6px; }
+      .qty-btn { width: 42px; height: 42px; font-size: 1.4rem; border-width: 2px; }
+      .qty-val { font-size: 1.2rem; min-width: 28px; }
+
+      /* Giant Total & Giant Generate Button */
+      #bill-total-label { font-size: 1.2rem !important; font-weight: 700; color: var(--text) !important; }
+      #bill-total { font-size: 2rem !important; color: var(--success); }
+      #checkout-btn {
+        padding: 20px 16px !important;
+        font-size: 1.3rem !important;
+        border-radius: 12px !important;
+      }
+      #clear-cart-btn {
+        padding: 10px 14px !important;
+        font-size: 0.95rem !important;
+      }
+
+      /* Big Receipt Modal Buttons */
+      #share-bill-btn {
+        padding: 18px !important;
+        font-size: 1.2rem !important;
+      }
+      #close-receipt-btn {
+        padding: 16px !important;
+        font-size: 1.1rem !important;
+      }
     }
 
     /* PRINT MEDIA RULES (Desktop) */
@@ -204,21 +261,21 @@
 </head>
 <body>
 
-  <!-- Login / Setup Screen -->
+  <!-- Login / Setup Screen (PIN Only when URL is hardcoded) -->
   <div id="setup-screen" class="modal-backdrop open">
     <div class="modal" style="max-width:380px;">
-      <h2 style="margin-bottom:4px;">Store QR POS</h2>
-      <p id="setup-subtitle" style="font-size:0.85rem; color:var(--muted); margin-bottom:16px;">Enter your Admin PIN to unlock.</p>
+      <h2 style="margin-bottom:4px; font-size:1.4rem;">Store QR POS</h2>
+      <p id="setup-subtitle" style="font-size:0.95rem; color:var(--muted); margin-bottom:16px;">Enter your PIN to open.</p>
       <div id="url-field-group" style="margin-bottom:12px;">
         <label>Apps Script Web App URL</label>
-        <input type="url" id="cfg-url" placeholder="https://script.google.com/macros/s/AKfycbw9SHY1Dx6RT1TUMN-Wk34w56wINN71gFzZFFkEpqYMitjKbVoGashVTWGE6yagcr4/exec" />
+        <input type="url" id="cfg-url" placeholder="https://script.google.com/macros/s/.../exec" />
       </div>
       <div style="margin-bottom:16px;">
-        <label>Admin PIN</label>
-        <input type="password" id="cfg-pin" inputmode="numeric" placeholder="Enter PIN" onkeydown="if(event.key==='Enter') connectBackend()" />
+        <label style="font-size:0.95rem;">Admin PIN</label>
+        <input type="password" id="cfg-pin" inputmode="numeric" placeholder="Enter PIN" style="font-size:1.25rem; padding:14px;" onkeydown="if(event.key==='Enter') connectBackend()" />
       </div>
-      <button class="btn btn-primary" style="width:100%; padding:11px;" onclick="connectBackend()">Unlock & Sync</button>
-      <div id="change-url-link" style="display:none; text-align:center; margin-top:10px;">
+      <button class="btn btn-primary" style="width:100%; padding:15px; font-size:1.15rem;" onclick="connectBackend()">Open Store</button>
+      <div id="change-url-link" class="desktop-only" style="display:none; text-align:center; margin-top:10px;">
         <a href="#" style="font-size:0.78rem; color:var(--muted);" onclick="document.getElementById('url-field-group').style.display='block'; this.style.display='none'; return false;">Edit Backend URL</a>
       </div>
     </div>
@@ -227,28 +284,28 @@
   <!-- Main Header -->
   <header>
     <div class="brand">
-      <span>QR Store POS</span>
-      <span class="badge" id="sync-status">Offline</span>
+      <span>Store POS</span>
+      <span class="badge" id="sync-status">Connecting...</span>
     </div>
     <nav>
       <button class="tab-btn active desktop-only" onclick="switchTab('pos', this)">1. Scan & Bill</button>
       <button class="tab-btn desktop-only" onclick="switchTab('inventory', this)">2. Products</button>
       <button class="tab-btn desktop-only" onclick="switchTab('labels', this)">3. Print QR Labels</button>
       <button class="tab-btn desktop-only" onclick="switchTab('sales', this)">4. Sales History</button>
-      <button class="btn btn-sm" onclick="syncData()">Sync</button>
+      <button class="btn btn-sm desktop-only" onclick="syncData()">Sync</button>
       <button class="btn btn-sm" onclick="logout()">Lock</button>
     </nav>
   </header>
 
   <div class="container">
 
-    <!-- TAB 1: SCANNER & ONE-CLICK BILLING (Primary View on Desktop & Mobile) -->
+    <!-- TAB 1: SCANNER & ONE-CLICK BILLING -->
     <div id="view-pos" class="view active">
       <div class="grid-2">
-        <!-- Left: Scanner & Lookup -->
+        <!-- Left: Scanner (Stripped down to ONE big camera button on Mobile) -->
         <div>
           <div class="card">
-            <div class="card-title">
+            <div class="card-title desktop-only">
               <span>QR / SKU Scanner</span>
               <select id="scan-mode" style="width:auto; padding:4px 8px; font-size:0.82rem;">
                 <option value="bill">Add to Bill</option>
@@ -257,15 +314,15 @@
             </div>
 
             <div class="scan-bar">
-              <input type="text" id="sku-input" placeholder="Scan QR or enter 8-char SKU..." autofocus />
-              <button class="btn btn-primary" onclick="handleManualScan()">Go</button>
-              <button class="btn" id="cam-toggle-btn" onclick="toggleCamera()">Camera</button>
+              <input type="text" id="sku-input" class="desktop-only" placeholder="Scan QR or enter 8-char SKU..." autofocus />
+              <button class="btn btn-primary desktop-only" onclick="handleManualScan()">Go</button>
+              <button class="btn" id="cam-toggle-btn" onclick="toggleCamera()">Start Camera Scan</button>
             </div>
 
             <!-- Auto-Refreshing Camera Box -->
             <div id="camera-wrapper">
               <div id="camera-box"></div>
-              <div class="cam-controls">
+              <div class="cam-controls desktop-only">
                 <select id="cam-device-select" style="font-size:0.8rem; padding:5px 8px;" onchange="restartCameraStream()">
                   <option value="">Auto Camera</option>
                 </select>
@@ -273,15 +330,15 @@
               </div>
             </div>
 
-            <!-- Quick Search -->
-            <div style="margin-top:10px;">
+            <!-- Quick Search (Desktop Only) -->
+            <div class="desktop-only" style="margin-top:10px;">
               <input type="text" id="pos-search" placeholder="Search product by name or SKU..." oninput="renderQuickList()" />
               <div id="pos-quick-list" style="margin-top:6px; max-height:190px; overflow-y:auto;"></div>
             </div>
           </div>
 
-          <!-- Inspected Product Card -->
-          <div class="card" id="inspect-card" style="display:none; border-color:#93c5fd; background:#eff6ff;">
+          <!-- Inspected Product Card (Desktop Only) -->
+          <div class="card desktop-only" id="inspect-card" style="display:none; border-color:#93c5fd; background:#eff6ff;">
             <div class="card-title">
               <span>Product Info</span>
               <button class="btn btn-sm" onclick="document.getElementById('inspect-card').style.display='none'">Close</button>
@@ -293,11 +350,12 @@
         <!-- Right: One-Click Bill Cart -->
         <div class="card">
           <div class="card-title">
-            <span>Current Bill</span>
-            <button class="btn btn-sm btn-danger" onclick="clearCart()">Clear</button>
+            <span>Bill Items</span>
+            <button class="btn btn-sm btn-danger" id="clear-cart-btn" onclick="clearCart()">Clear All</button>
           </div>
 
-          <div class="form-row">
+          <!-- Customer Name/Phone (Desktop Only) -->
+          <div class="form-row desktop-only">
             <div>
               <label>Customer Name</label>
               <input type="text" id="bill-customer" placeholder="Walk-in Customer" />
@@ -308,24 +366,23 @@
             </div>
           </div>
 
-          <div class="table-wrap" style="max-height:280px; overflow-y:auto; margin-bottom:12px;">
+          <div class="table-wrap" style="max-height:320px; overflow-y:auto; margin-bottom:14px;">
             <table>
               <thead>
                 <tr>
                   <th>Item</th>
-                  <th style="width:78px;">Qty</th>
-                  <th>Price</th>
+                  <th>Qty</th>
                   <th>Total</th>
-                  <th></th>
                 </tr>
               </thead>
               <tbody id="cart-tbody">
-                <tr><td colspan="5" style="text-align:center; color:var(--muted);">Scan a QR code to start billing</td></tr>
+                <tr><td colspan="3" style="text-align:center; color:var(--muted); padding:24px 8px;">Scan a QR code to add items</td></tr>
               </tbody>
             </table>
           </div>
 
-          <div class="form-row">
+          <!-- Discount & Payment Mode (Desktop Only) -->
+          <div class="form-row desktop-only">
             <div>
               <label>Discount (₹)</label>
               <input type="number" id="bill-discount" value="0" min="0" oninput="renderCart()" />
@@ -340,13 +397,13 @@
             </div>
           </div>
 
-          <div style="border-top:1px solid var(--border); padding-top:12px; display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <span style="font-size:0.95rem; color:var(--muted);">Grand Total</span>
-            <span style="font-size:1.5rem; font-weight:800;" id="bill-total">₹0.00</span>
+          <div style="border-top:2px solid var(--border); padding-top:14px; display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <span id="bill-total-label" style="font-size:1rem; color:var(--muted);">Grand Total</span>
+            <span style="font-size:1.6rem; font-weight:900;" id="bill-total">₹0.00</span>
           </div>
 
-          <button class="btn btn-success" style="width:100%; padding:13px; font-size:1rem;" onclick="checkoutBill()">
-            Generate Bill
+          <button class="btn btn-success" id="checkout-btn" style="width:100%; padding:14px; font-size:1.05rem;" onclick="checkoutBill()">
+            Generate & Share Bill
           </button>
         </div>
       </div>
@@ -499,12 +556,14 @@
 
   <!-- Receipt Modal (Share Image on Android + Print on Desktop) -->
   <div id="receipt-modal" class="modal-backdrop">
-    <div class="modal" style="max-width:380px;">
+    <div class="modal" style="max-width:390px;">
       <div id="receipt-print-area"></div>
-      <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
-        <button class="btn btn-success" style="flex:1;" id="share-bill-btn" onclick="shareBillAsImage()">Share Image</button>
-        <button class="btn btn-primary btn-desktop-print" style="flex:1;" onclick="printReceiptNow()">Print</button>
-        <button class="btn" style="flex:1;" onclick="document.getElementById('receipt-modal').classList.remove('open')">Close</button>
+      <div style="display:flex; gap:10px; margin-top:16px; flex-direction:column;">
+        <button class="btn btn-success" style="width:100%;" id="share-bill-btn" onclick="shareBillAsImage()">Share / Print Receipt</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary desktop-only" style="flex:1;" onclick="printReceiptNow()">Direct Print</button>
+          <button class="btn" id="close-receipt-btn" style="flex:1;" onclick="document.getElementById('receipt-modal').classList.remove('open')">Done</button>
+        </div>
       </div>
     </div>
   </div>
@@ -512,12 +571,8 @@
   <div id="toast"></div>
 
   <script>
-    // =========================================================================
-    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL INSIDE THE QUOTES BELOW:
-    // Example: const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycb.../exec";
-    // When set, the login screen will ONLY ask for your Admin PIN.
-    // =========================================================================
-    const DEFAULT_API_URL = "";
+    // Hardcoded Google Apps Script Web App URL
+    const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbw9SHY1Dx6RT1TUMN-Wk34w56wINN71gFzZFFkEpqYMitjKbVoGashVTWGE6yagcr4/exec";
 
     // ================= STATE =================
     let API_URL = DEFAULT_API_URL || localStorage.getItem("pos_api_url") || "";
@@ -531,14 +586,16 @@
     let html5QrScanner = null;
     let cameraRunning = false;
 
+    const isMobileScreen = () => window.innerWidth <= 768;
+
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function beep(freq = 880, duration = 90) {
+    function beep(freq = 880, duration = 100) {
       try {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = "sine";
         osc.frequency.value = freq;
-        gain.gain.value = 0.08;
+        gain.gain.value = 0.1;
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start();
@@ -550,7 +607,7 @@
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2600);
+      setTimeout(() => el.classList.remove("show"), 2500);
     }
 
     // ================= SKU GENERATOR =================
@@ -570,23 +627,24 @@
     window.addEventListener("DOMContentLoaded", () => {
       document.getElementById("prod-sku").value = generateSKU();
 
-      // Hide URL box automatically if hardcoded or saved
       if (API_URL) {
         document.getElementById("cfg-url").value = API_URL;
         document.getElementById("url-field-group").style.display = "none";
         document.getElementById("change-url-link").style.display = "block";
-      } else {
-        document.getElementById("setup-subtitle").textContent = "Connect your Apps Script Web App URL and Admin PIN.";
       }
 
       if (API_URL && API_PIN) {
         document.getElementById("cfg-pin").value = API_PIN;
         document.getElementById("setup-screen").classList.remove("open");
-        syncData();
+        syncData().then((ok) => {
+          // Auto-open rear camera immediately on Android/mobile after unlock
+          if (ok && isMobileScreen()) {
+            toggleCamera();
+          }
+        });
       }
     });
 
-    // Cleanly stop camera tracks on page unload/refresh so virtual webcam extensions don't lock up
     window.addEventListener("beforeunload", () => {
       forceReleaseCameraHardware();
     });
@@ -598,9 +656,9 @@
 
       if (!targetUrl) {
         document.getElementById("url-field-group").style.display = "block";
-        return toast("Please enter your Apps Script URL");
+        return toast("Please enter Web App URL");
       }
-      if (!pinInput) return toast("Please enter your Admin PIN");
+      if (!pinInput) return toast("Please enter PIN");
 
       API_URL = targetUrl;
       API_PIN = pinInput;
@@ -609,15 +667,18 @@
         localStorage.setItem("pos_api_url", API_URL);
         localStorage.setItem("pos_api_pin", API_PIN);
         document.getElementById("setup-screen").classList.remove("open");
+        if (isMobileScreen()) {
+          toggleCamera();
+        }
       }
     }
 
     function logout() {
+      forceReleaseCameraHardware();
       localStorage.removeItem("pos_api_pin");
       document.getElementById("cfg-pin").value = "";
       if (API_URL) {
         document.getElementById("url-field-group").style.display = "none";
-        document.getElementById("change-url-link").style.display = "block";
       }
       document.getElementById("setup-screen").classList.add("open");
     }
@@ -633,7 +694,7 @@
         const data = await res.json();
         if (data.status === "unauthorized") {
           statusBadge.textContent = "Wrong PIN";
-          toast("Invalid Admin PIN");
+          toast("Invalid PIN");
           return null;
         }
         if (data.status !== "ok") {
@@ -641,11 +702,11 @@
           toast(data.message || "Server error");
           return null;
         }
-        statusBadge.textContent = "Synced (" + (data.products ? data.products.length : products.length) + ")";
+        statusBadge.textContent = "Ready (" + (data.products ? data.products.length : products.length) + ")";
         return data;
       } catch (err) {
         statusBadge.textContent = "Offline";
-        toast("Network error reaching Apps Script");
+        toast("Network error");
         return null;
       }
     }
@@ -656,7 +717,6 @@
       products = data.products || [];
       sales = data.sales || [];
       refreshAllUI();
-      toast("Inventory synced");
       return true;
     }
 
@@ -675,7 +735,7 @@
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       document.getElementById("view-" + tabName).classList.add("active");
       if (btn) btn.classList.add("active");
-      if (tabName === "pos") document.getElementById("sku-input").focus();
+      if (tabName === "pos" && !isMobileScreen()) document.getElementById("sku-input").focus();
     }
 
     // ================= SCANNER + AUTO-REFRESH CAMERA =================
@@ -695,22 +755,22 @@
     }
 
     function processScannedCode(code) {
-      const mode = document.getElementById("scan-mode").value;
+      const mode = isMobileScreen() ? "bill" : document.getElementById("scan-mode").value;
       const product = products.find(p => p.sku === code);
 
       if (!product) {
-        beep(300, 200);
-        toast("SKU not found: " + code);
+        beep(300, 220);
+        toast("Not found: " + code);
         return;
       }
 
-      beep(920, 80);
+      beep(920, 90);
 
       if (mode === "inspect") {
         showInspectCard(product);
       } else {
         addToCart(product.sku);
-        showInspectCard(product);
+        if (!isMobileScreen()) showInspectCard(product);
       }
     }
 
@@ -740,7 +800,6 @@
       `;
     }
 
-    // Force-kill any hung video tracks (critical for smartphone virtual webcam extensions)
     async function forceReleaseCameraHardware() {
       try {
         if (html5QrScanner && cameraRunning) {
@@ -764,12 +823,11 @@
       const select = document.getElementById("cam-device-select");
       const prevVal = select.value;
       try {
-        // Request brief permission pulse so browser refreshes newly attached virtual camera extensions
         const tempStream = await navigator.mediaDevices.getUserMedia({ video: true });
         tempStream.getTracks().forEach(t => t.stop());
 
         const devices = await Html5Qrcode.getCameras();
-        select.innerHTML = `<option value="">Auto Camera (Rear / Virtual)</option>`;
+        select.innerHTML = `<option value="">Auto Camera</option>`;
         devices.forEach((dev, i) => {
           const opt = document.createElement("option");
           opt.value = dev.id;
@@ -795,12 +853,14 @@
       if (cameraRunning) {
         await forceReleaseCameraHardware();
         wrapper.style.display = "none";
-        btn.textContent = "Camera";
+        btn.textContent = "Start Camera Scan";
+        btn.classList.remove("cam-active");
         return;
       }
 
       wrapper.style.display = "block";
-      btn.textContent = "Stop Cam";
+      btn.textContent = "Stop Camera";
+      btn.classList.add("cam-active");
       await restartCameraStream(false);
     }
 
@@ -814,7 +874,6 @@
       const devices = await refreshCameraDevices();
       const chosenId = document.getElementById("cam-device-select").value;
 
-      // Prefer selected device, otherwise rear camera on phone or virtual webcam on desktop
       const cameraConfig = chosenId
         ? { deviceId: { exact: chosenId } }
         : { facingMode: "environment" };
@@ -823,7 +882,7 @@
       try {
         await html5QrScanner.start(
           cameraConfig,
-          { fps: 14, qrbox: { width: 210, height: 210 } },
+          { fps: 14, qrbox: { width: 220, height: 220 } },
           (decodedText) => {
             const clean = decodedText.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
             const now = Date.now();
@@ -835,14 +894,13 @@
           () => {}
         );
         cameraRunning = true;
-        if (showFeedback) toast("Camera refreshed");
+        if (showFeedback) toast("Camera ready");
       } catch (err) {
-        // Fallback to first available camera ID if facingMode fails on desktop virtual cam
         if (!chosenId && devices.length > 0) {
           try {
             await html5QrScanner.start(
               devices[0].id,
-              { fps: 14, qrbox: { width: 210, height: 210 } },
+              { fps: 14, qrbox: { width: 220, height: 220 } },
               (decodedText) => {
                 const clean = decodedText.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
                 const now = Date.now();
@@ -857,9 +915,10 @@
             return;
           } catch (e2) {}
         }
-        toast("Camera unavailable — check permissions or click Refresh Cam");
+        toast("Camera unavailable");
         wrapper.style.display = "none";
-        btn.textContent = "Camera";
+        btn.textContent = "Start Camera Scan";
+        btn.classList.remove("cam-active");
       }
     }
 
@@ -895,17 +954,17 @@
         cart.push({ sku: product.sku, name: product.name, price: product.price, qty: 1 });
       }
       renderCart();
-      toast("Added: " + product.name);
+      toast("+1 " + product.name);
     }
 
-    function updateCartQty(sku, qty) {
+    function changeCartDelta(sku, delta) {
       const item = cart.find(c => c.sku === sku);
       if (!item) return;
-      const n = parseInt(qty, 10);
-      if (isNaN(n) || n <= 0) {
+      const next = item.qty + delta;
+      if (next <= 0) {
         cart = cart.filter(c => c.sku !== sku);
       } else {
-        item.qty = n;
+        item.qty = next;
       }
       renderCart();
     }
@@ -919,7 +978,7 @@
     function renderCart() {
       const tbody = document.getElementById("cart-tbody");
       if (cart.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Scan a QR code to start billing</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--muted); padding:24px 8px;">Scan a QR code to add items</td></tr>`;
         document.getElementById("bill-total").textContent = "₹0.00";
         return;
       }
@@ -931,16 +990,17 @@
         return `
           <tr>
             <td>
-              <div style="font-weight:600; font-size:0.88rem;">${escapeHtml(item.name)}</div>
-              <div style="font-size:0.74rem; color:var(--muted);">${item.sku}</div>
+              <div style="font-weight:700;">${escapeHtml(item.name)}</div>
+              <div style="font-size:0.82rem; color:var(--muted);">₹${item.price.toFixed(0)} each</div>
             </td>
             <td>
-              <input type="number" min="1" value="${item.qty}" style="padding:4px 6px; width:60px;"
-                onchange="updateCartQty('${item.sku}', this.value)" />
+              <div class="qty-stepper">
+                <button class="qty-btn" type="button" onclick="changeCartDelta('${item.sku}', -1)">−</button>
+                <span class="qty-val">${item.qty}</span>
+                <button class="qty-btn" type="button" onclick="changeCartDelta('${item.sku}', 1)">+</button>
+              </div>
             </td>
-            <td>₹${item.price.toFixed(0)}</td>
-            <td style="font-weight:700;">₹${lineTotal.toFixed(2)}</td>
-            <td><button class="btn btn-sm btn-danger" onclick="updateCartQty('${item.sku}', 0)">×</button></td>
+            <td style="font-weight:800;">₹${lineTotal.toFixed(0)}</td>
           </tr>
         `;
       }).join("");
@@ -951,7 +1011,7 @@
     }
 
     async function checkoutBill() {
-      if (cart.length === 0) return toast("Cart is empty");
+      if (cart.length === 0) return toast("Scan an item first");
       const subtotal = cart.reduce((sum, it) => sum + it.price * it.qty, 0);
       const discount = Math.max(0, Number(document.getElementById("bill-discount").value) || 0);
       const total = Math.max(0, subtotal - discount);
@@ -966,7 +1026,14 @@
         paymentMode: document.getElementById("bill-payment").value
       };
 
+      const btn = document.getElementById("checkout-btn");
+      btn.disabled = true;
+      btn.textContent = "Creating Bill...";
+
       const res = await apiCall({ action: "createBill", bill: billPayload });
+      btn.disabled = false;
+      btn.textContent = "Generate & Share Bill";
+
       if (!res) return;
 
       products = res.products || products;
@@ -976,22 +1043,26 @@
       document.getElementById("bill-customer").value = "";
       document.getElementById("bill-phone").value = "";
       showReceiptModal(res.bill);
-      toast("Bill generated!");
+
+      // On Android/Mobile, automatically launch the Share/Print prompt right away
+      if (isMobileScreen()) {
+        setTimeout(() => shareBillAsImage(), 350);
+      }
     }
 
     function showReceiptModal(bill) {
       currentReceiptBill = bill;
       const area = document.getElementById("receipt-print-area");
       area.innerHTML = `
-        <div style="text-align:center; border-bottom:1px dashed #334155; padding-bottom:8px; margin-bottom:8px;">
-          <div style="font-weight:800; font-size:1.1rem; letter-spacing:0.5px;">STORE RECEIPT</div>
-          <div style="font-size:0.78rem; color:#334155;">${bill.billId} &bull; ${bill.date}</div>
-          <div style="font-size:0.8rem; margin-top:2px;">Customer: <b>${escapeHtml(bill.customer)}</b> ${bill.phone ? '(' + escapeHtml(bill.phone) + ')' : ''}</div>
+        <div style="text-align:center; border-bottom:2px dashed #334155; padding-bottom:10px; margin-bottom:10px;">
+          <div style="font-weight:900; font-size:1.25rem; letter-spacing:0.5px;">STORE RECEIPT</div>
+          <div style="font-size:0.85rem; color:#334155; margin-top:2px;">${bill.billId} &bull; ${bill.date}</div>
+          ${bill.customer !== "Walk-in Customer" ? `<div style="font-size:0.88rem; margin-top:2px;">Customer: <b>${escapeHtml(bill.customer)}</b></div>` : ""}
         </div>
-        <table style="width:100%; font-size:0.84rem; border-collapse:collapse;">
+        <table style="width:100%; font-size:0.95rem; border-collapse:collapse;">
           <thead>
-            <tr style="border-bottom:1px solid #0f172a;">
-              <th style="text-align:left; padding:4px 0; background:none; color:#000;">Item</th>
+            <tr style="border-bottom:2px solid #0f172a;">
+              <th style="text-align:left; padding:5px 0; background:none; color:#000;">Item</th>
               <th style="text-align:center; background:none; color:#000;">Qty</th>
               <th style="text-align:right; background:none; color:#000;">Amt</th>
             </tr>
@@ -999,30 +1070,31 @@
           <tbody>
             ${(bill.items || []).map(it => `
               <tr>
-                <td style="padding:5px 0; border-bottom:1px solid #f1f5f9;">${escapeHtml(it.name)}</td>
-                <td style="text-align:center; border-bottom:1px solid #f1f5f9;">${it.qty}</td>
-                <td style="text-align:right; border-bottom:1px solid #f1f5f9;">₹${(it.price * it.qty).toFixed(2)}</td>
+                <td style="padding:6px 0; border-bottom:1px solid #e2e8f0; font-weight:600;">${escapeHtml(it.name)}</td>
+                <td style="text-align:center; border-bottom:1px solid #e2e8f0;">${it.qty}</td>
+                <td style="text-align:right; border-bottom:1px solid #e2e8f0; font-weight:700;">₹${(it.price * it.qty).toFixed(2)}</td>
               </tr>
             `).join("")}
           </tbody>
         </table>
-        <div style="border-top:1px dashed #334155; margin-top:8px; padding-top:8px; font-size:0.88rem;">
-          <div style="display:flex; justify-content:space-between;"><span>Subtotal:</span><span>₹${bill.subtotal.toFixed(2)}</span></div>
-          ${bill.discount > 0 ? `<div style="display:flex; justify-content:space-between;"><span>Discount:</span><span>-₹${bill.discount.toFixed(2)}</span></div>` : ""}
-          <div style="display:flex; justify-content:space-between; font-weight:800; font-size:1.05rem; margin-top:4px;">
-            <span>TOTAL (${bill.paymentMode}):</span><span>₹${bill.total.toFixed(2)}</span>
+        <div style="border-top:2px dashed #334155; margin-top:10px; padding-top:10px; font-size:0.95rem;">
+          ${bill.discount > 0 ? `
+            <div style="display:flex; justify-content:space-between;"><span>Subtotal:</span><span>₹${bill.subtotal.toFixed(2)}</span></div>
+            <div style="display:flex; justify-content:space-between;"><span>Discount:</span><span>-₹${bill.discount.toFixed(2)}</span></div>
+          ` : ""}
+          <div style="display:flex; justify-content:space-between; font-weight:900; font-size:1.25rem; margin-top:4px;">
+            <span>TOTAL:</span><span>₹${bill.total.toFixed(2)}</span>
           </div>
         </div>
-        <div style="text-align:center; font-size:0.75rem; color:#475569; margin-top:12px;">Thank you for your business!</div>
+        <div style="text-align:center; font-size:0.82rem; color:#475569; margin-top:14px;">Thank you for shopping with us!</div>
       `;
       document.getElementById("receipt-modal").classList.add("open");
     }
 
-    // Convert receipt HTML into a crisp PNG image and trigger native Android Share Sheet
     async function shareBillAsImage() {
       const receiptEl = document.getElementById("receipt-print-area");
       const btn = document.getElementById("share-bill-btn");
-      btn.textContent = "Preparing...";
+      btn.textContent = "Preparing Receipt...";
       btn.disabled = true;
 
       try {
@@ -1033,37 +1105,32 @@
         });
 
         canvas.toBlob(async (blob) => {
-          btn.textContent = "Share Image";
+          btn.textContent = "Share / Print Receipt";
           btn.disabled = false;
-          if (!blob) return toast("Could not render receipt image");
+          if (!blob) return toast("Could not create image");
 
           const fileName = (currentReceiptBill ? currentReceiptBill.billId : "Receipt") + ".png";
           const file = new File([blob], fileName, { type: "image/png" });
 
-          // Native Android / Mobile Share Sheet with image file attached
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
             try {
               await navigator.share({
-                title: "Store Receipt " + (currentReceiptBill ? currentReceiptBill.billId : ""),
-                text: `Bill Total: ₹${currentReceiptBill ? currentReceiptBill.total.toFixed(2) : ""}`,
+                title: "Receipt " + (currentReceiptBill ? currentReceiptBill.billId : ""),
                 files: [file]
               });
-            } catch (shareErr) {
-              if (shareErr.name !== "AbortError") toast("Share cancelled");
-            }
+            } catch (shareErr) {}
           } else {
-            // Desktop fallback: download PNG directly
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blob);
             link.download = fileName;
             link.click();
-            toast("Receipt image downloaded");
+            toast("Receipt image saved");
           }
         }, "image/png");
       } catch (err) {
-        btn.textContent = "Share Image";
+        btn.textContent = "Share / Print Receipt";
         btn.disabled = false;
-        toast("Error generating image");
+        toast("Error creating receipt");
       }
     }
 
